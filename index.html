@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lector del corpus IA</title>
+<title>La IA, explicada</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap">
@@ -672,9 +672,9 @@ details.tbl > summary{cursor:pointer;color:var(--accent);font-size:15px;min-heig
 <a class="skip" href="#main">Saltar al contenido</a>
 <header class="top">
   <button class="menu-btn" id="menuBtn" type="button" aria-controls="nav" aria-expanded="false">Índice</button>
-  <a class="brand" href="#inicio">Corpus <span>IA</span></a>
+  <a class="brand" href="#inicio">La IA, <span>explicada</span></a>
   <nav class="toplinks" aria-label="Referencia"><a href="#glosario" data-r="glosario">Glosario</a><a href="#repaso" data-r="repaso">Repaso</a><a href="#newsletters" data-r="newsletters">Newsletters</a><a href="#tesis" data-r="tesis">Tesis</a></nav>
-  <div class="search"><input id="q" type="search" placeholder="Buscar en el corpus" aria-label="Buscar en el corpus (atajo: /)" autocomplete="off"><span class="kbd" aria-hidden="true">/</span></div>
+  <div class="search"><input id="q" type="search" placeholder="Buscar en el libro" aria-label="Buscar en el libro (atajo: /)" autocomplete="off"><span class="kbd" aria-hidden="true">/</span></div>
   <button class="theme-btn" id="themeBtn" type="button"></button>
   <span class="stamp" id="stamp"></span>
   <div class="progress" id="progress" hidden></div>
@@ -682,7 +682,7 @@ details.tbl > summary{cursor:pointer;color:var(--accent);font-size:15px;min-heig
 <div class="sr" id="live" aria-live="polite"></div>
 <div class="shell">
   <nav class="side" id="nav" aria-label="Capítulos"></nav>
-  <main id="main" tabindex="-1"><div class="wrap" id="view"><p>Cargando el corpus…</p></div></main>
+  <main id="main" tabindex="-1"><div class="wrap" id="view"><p>Cargando el libro…</p></div></main>
 </div>
 
 <script src="corpus.js"></script>
@@ -863,7 +863,7 @@ function chipRefs(html){
 function home(){
   var nT = GL.length;
   var rv = HOME.review || {};
-  var h = '<div class="hero"><div class="eyebrow">Manual vivo · revisado cada mes, con newsletter semanal</div><h1>Corpus de IA y GenAI</h1><p>' + (HOME.intro || "") + '</p><div class="chips">' +
+  var h = '<div class="hero"><div class="eyebrow">Manual vivo · revisado cada mes, con newsletter semanal</div><h1>La IA, explicada</h1><p>' + (HOME.intro || "") + '</p><div class="chips">' +
     '<a class="chip primary" href="#' + (CH[0] ? CH[0].slug : "inicio") + '">Empezar por el capítulo 1</a>' +
     '<span class="chip"><b>' + CH.length + '</b> capítulos</span><span class="chip"><b>' + nT + '</b> términos</span>' +
     (rv.last ? '<span class="chip">Última revisión: ' + esc(rv.last) + '</span>' : '') + '</div></div>';
@@ -902,7 +902,7 @@ function home(){
   view.innerHTML = h + footer();
   var cont = view.querySelector("a[data-cont]"); if (cont) cont.addEventListener("click", function(){ pendingFocus = cont.getAttribute("data-cont"); });
   var np = view.querySelector("a[data-noop]"); if (np) { var firstUnread = CH.filter(function(c){ return !chState(c.slug) || chState(c.slug) === "started"; })[0]; if (firstUnread) np.href = "#" + firstUnread.slug; }
-  setActive("inicio"); document.title = "Lector del corpus IA";
+  setActive("inicio"); document.title = "La IA, explicada";
 }
 function chapter(c, focus){
   var prev = CH[c.i - 1], next = CH[c.i + 1];
@@ -924,7 +924,7 @@ function chapter(c, focus){
   glossify(pr);
   bindToc(); spy(); trackRead();
   try { routeBar(c.slug); } catch (e) { if (window.console) console.warn(e); }
-  setActive(c.slug); document.title = c.title + " · Corpus IA";
+  setActive(c.slug); document.title = c.title + " · La IA, explicada";
   if (focus) focusHeading(focus);
 }
 function bindToc(){
@@ -942,7 +942,7 @@ function docPage(key, slug){
   view.innerHTML = '<div class="chapter"><article><header class="chap-head"><div class="eyebrow">Referencia</div><h1>' + esc(r.h1 || r.title) + '</h1></header><div class="prose" id="prose">' + r.html + '</div>' + footer() + '</article>' +
     ((r.toc || []).length ? '<aside class="toc"><p>En esta página</p>' + r.toc.map(function(t){ return '<a href="#' + slug + '" data-to="' + esc(t.id) + '">' + esc(t.name) + '</a>'; }).join("") + '</aside>' : '') + '</div>';
   enhance(document.getElementById("prose")); bindToc(); spy();
-  setActive(slug); document.title = r.title + " · Corpus IA";
+  setActive(slug); document.title = r.title + " · La IA, explicada";
 }
 var gState = {q: "", block: ""};
 function glossary(){
@@ -972,7 +972,7 @@ function glossary(){
   }
   document.getElementById("gq").addEventListener("input", function(e){ gState.q = e.target.value; draw(); });
   view.querySelectorAll(".fbtn").forEach(function(b){ b.addEventListener("click", function(){ gState.block = b.getAttribute("data-b"); view.querySelectorAll(".fbtn").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); draw(); }); });
-  draw(); setActive("glosario"); document.title = "Glosario · Corpus IA";
+  draw(); setActive("glosario"); document.title = "Glosario · La IA, explicada";
 }
 function theses(){
   var T = REF.tesis || {items: []};
@@ -982,7 +982,7 @@ function theses(){
   });
   h += '</div>' + (T.note ? '<p class="sub" style="margin-top:16px">' + T.note + '</p>' : '') + footer();
   view.innerHTML = h; view.querySelectorAll("a[href^='http']").forEach(function(a){ a.target = "_blank"; a.rel = "noopener"; });
-  setActive("tesis"); document.title = "Tesis y mercado · Corpus IA";
+  setActive("tesis"); document.title = "Tesis y mercado · La IA, explicada";
 }
 function nlCard(n, big){
   var code = n.code ? "nl-" + n.code.toLowerCase() : "";
@@ -997,7 +997,7 @@ function newsletters(){
   N.forEach(function(n){ h += nlCard(n); });
   h += (N.length ? '' : '<p class="empty">Todavía no hay newsletters.</p>') + '</div>' + footer();
   view.innerHTML = h;
-  setActive("newsletters"); document.title = "Newsletters · Corpus IA";
+  setActive("newsletters"); document.title = "Newsletters · La IA, explicada";
 }
 function loadNL(code, cb){
   window.NL = window.NL || {};
@@ -1031,7 +1031,7 @@ function nlPage(slug, focusTarget){
     esencial(pr);
     pr.querySelectorAll("h3 + p > strong:only-child, p > strong:only-child").forEach(function(st){ st.parentNode.classList.add("item-title"); });
     enhance(pr); connectNL(pr, glossify(pr)); bindToc(); spy();
-    document.title = nl.title + " · Corpus IA";
+    document.title = nl.title + " · La IA, explicada";
     if (focusTarget) focusHeading(focusTarget); else focusH1();
   });
 }
@@ -1364,7 +1364,7 @@ function review(){
     else if (e.key === "2" && flipped) answer(true);
   };
   draw();
-  setActive("repaso"); document.title = "Repaso · Corpus IA";
+  setActive("repaso"); document.title = "Repaso · La IA, explicada";
 }
 
 /* ===== Fase 2: visualizaciones que explican ===== */

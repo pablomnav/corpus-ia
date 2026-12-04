@@ -1,4 +1,4 @@
-# Corpus IA y GenAI
+# La IA, explicada
 
 Lector web de un libro de divulgación sobre inteligencia artificial y GenAI, con su glosario, sus tesis de mercado y una newsletter semanal.
 

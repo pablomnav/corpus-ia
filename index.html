@@ -880,15 +880,6 @@ function home(){
     HOME.ideas.forEach(function(t, i){ h += '<div class="idea"><span class="k">0' + (i + 1) + '</span><p>' + t + '</p></div>'; });
     h += '</div></section>';
   }
-  if ((HOME.layers || []).length) h += '<section class="block"><h2>La cadena de valor en nueve capas</h2><p class="sub">Cada capa cobra a la de encima. El color resume el veredicto de valor del capítulo 7; el detalle de actores está en el capítulo 6.</p>' + layersHTML(true) + '</section>';
-  if ((HOME.kpis || []).length) {
-    h += '<section class="block"><h2>Cuadro de mando</h2><p class="sub">Lecturas actuales del capítulo 19, con su fuente y la frecuencia con que conviene revisarlas.</p><div class="kpis">';
-    HOME.kpis.forEach(function(k){
-      var c = byNum[(k.chap || "").toLowerCase()];
-      h += '<div class="kpi"><span class="nm">' + esc(k.name) + '</span><span class="val">' + k.value + '</span><span class="src"><span>' + k.source + '</span><span>' + esc(k.freq) + (c ? ' · <a href="#' + c.slug + '">cap. ' + esc(c.num) + '</a>' : '') + '</span></span></div>';
-    });
-    h += '</div></section>';
-  }
   h += '<section class="block"><h2>Índice</h2><p class="sub">Cinco partes, de la tecnología a las decisiones. Cada capítulo responde a una pregunta.</p><div class="parts">';
   (D.parts || []).forEach(function(p){
     h += '<div class="part"><h3>' + esc(p) + '</h3>';

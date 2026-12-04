@@ -692,6 +692,9 @@ details.tbl > summary{cursor:pointer;color:var(--accent);font-size:15px;min-heig
 var D = window.CORPUS || {};
 var CH = D.chapters || [], REF = D.ref || {}, HOME = D.home || {};
 var DOC_URL = "https://claude.ai/artifact/QiZ4qRAfP6sipxRuWRUc4c";
+/* Copia pública (GitHub Pages): sin enlaces a los documentos de Claude, que solo abre el autor */
+var IS_PUBLIC = /\.github\.io$/i.test(location.hostname);
+function scrubDocLinks(root){ if (!IS_PUBLIC || !root) return; root.querySelectorAll('a[href*="claude.ai/"]').forEach(function(a){ if (a.classList.contains("chip")) a.remove(); else a.replaceWith(document.createTextNode(a.textContent)); }); }
 var bySlug = {}; CH.forEach(function(c, i){ c.i = i; bySlug[c.slug] = c; });
 var byNum = {}; CH.forEach(function(c){ byNum[c.num.toLowerCase()] = c; });
 var view = document.getElementById("view"), nav = document.getElementById("nav");
@@ -852,7 +855,7 @@ function setActive(r){
   nav.querySelectorAll("[data-r]").forEach(function(a){ if (a.getAttribute("data-r") === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
 }
 function footer(){
-  return '<footer class="foot">Copia de lectura generada el ' + esc(fmtDate(D.generated)) + ' a partir del <a href="' + DOC_URL + '" target="_blank" rel="noopener">documento maestro</a>, que es la fuente que se edita y se actualiza cada semana. Es información para razonar, no consejo de inversión ni jurídico.</footer>';
+  return '<footer class="foot">Copia de lectura generada el ' + esc(fmtDate(D.generated)) + (IS_PUBLIC ? '. Se actualiza cada semana.' : ' a partir del <a href="' + DOC_URL + '" target="_blank" rel="noopener">documento maestro</a>, que es la fuente que se edita y se actualiza cada semana.') + ' Es información para razonar, no consejo de inversión ni jurídico.</footer>';
 }
 function chipRefs(html){
   return html.replace(/(\b\d{1,2}b?\b)(?![^<]*>)/g, function(m){ var c = byNum[m.toLowerCase()]; return c ? '<a class="cref" href="#' + c.slug + '" title="' + esc(c.title) + '">' + m + '</a>' : m; });
@@ -995,7 +998,7 @@ function nlCard(n, big){
   return '<div class="news-card"><div class="d">' + esc(n.date) + '</div>' +
     '<div class="t">' + (code ? '<a href="#' + code + '">' + esc(n.label || n.title.replace(/<[^>]+>/g, "")) + '</a>' : n.title) + '</div><p>' + n.gist + '</p>' +
     '<div class="nl-actions">' + (code ? '<a class="chip primary" href="#' + code + '">Leer en la web</a>' : '') +
-    (n.doc ? '<a class="chip" href="' + esc(n.doc) + '" target="_blank" rel="noopener">Abrir el documento</a>' : '') + '</div></div>';
+    (n.doc && !IS_PUBLIC ? '<a class="chip" href="' + esc(n.doc) + '" target="_blank" rel="noopener">Abrir el documento</a>' : '') + '</div></div>';
 }
 function newsletters(){
   var N = (REF.newsletters && REF.newsletters.items) || [];
@@ -1023,13 +1026,13 @@ function nlPage(slug, focusTarget){
     var newer = N[idx - 1], older = N[idx + 1];
     var wk = (item.code.match(/W(\d+)/) || [])[1];
     if (!nl) {
-      view.innerHTML = '<div class="ref-head"><div class="eyebrow">Newsletter</div><h1>' + esc(item.label || item.code) + '</h1><p>Esta newsletter todavía no tiene versión web. ' + (item.doc ? '<a href="' + esc(item.doc) + '" target="_blank" rel="noopener">Ábrela como documento</a>.' : '') + '</p></div>' + footer();
+      view.innerHTML = '<div class="ref-head"><div class="eyebrow">Newsletter</div><h1>' + esc(item.label || item.code) + '</h1><p>Esta newsletter todavía no tiene versión web. ' + (item.doc && !IS_PUBLIC ? '<a href="' + esc(item.doc) + '" target="_blank" rel="noopener">Ábrela como documento</a>.' : '') + '</p></div>' + footer();
       return;
     }
     var toc = (nl.toc || []).filter(function(t){ return t.level === undefined || true; }).map(function(t){ return '<a href="#' + slug + '" data-to="' + esc(t.id) + '">' + esc(t.name) + '</a>'; }).join("");
     view.innerHTML = '<div class="chapter"><article><header class="chap-head"><div class="eyebrow"><span class="badge">S' + esc(wk || "") + '</span>Newsletter semanal' + (item.date ? ' · ' + esc(item.date) : '') + '</div>' +
       '<h1>' + esc(nl.title) + '</h1>' + (item.gist ? '<p class="lede">' + item.gist + '</p>' : '') +
-      '<p class="meta">' + (item.doc ? '<a href="' + esc(item.doc) + '" target="_blank" rel="noopener">Abrir el documento original</a> · ' : '') + '<a href="#newsletters">Todas las newsletters</a></p></header>' +
+      '<p class="meta">' + (item.doc && !IS_PUBLIC ? '<a href="' + esc(item.doc) + '" target="_blank" rel="noopener">Abrir el documento original</a> · ' : '') + '<a href="#newsletters">Todas las newsletters</a></p></header>' +
       '<div class="prose nl" id="prose">' + nl.html + '</div>' +
       '<div class="pager">' + (older && older.code ? '<a href="#nl-' + older.code.toLowerCase() + '"><small>Anterior</small>' + esc(older.label) + '</a>' : '') + (newer && newer.code ? '<a class="next" href="#nl-' + newer.code.toLowerCase() + '"><small>Siguiente</small>' + esc(newer.label) + '</a>' : '') + '</div>' +
       footer() + '</article>' + (toc ? '<aside class="toc"><p>En esta newsletter</p>' + toc + '</aside>' : '') + '</div>';
@@ -2527,6 +2530,7 @@ document.getElementById("menuBtn").addEventListener("click", function(){
   if (open) { var a = nav.querySelector("a"); if (a) a.focus(); }
 });
 window.addEventListener("hashchange", route);
+if (IS_PUBLIC && window.MutationObserver) new MutationObserver(function(){ scrubDocLinks(view); }).observe(view, {childList: true, subtree: true}); scrubDocLinks(view);
 document.querySelector(".skip").addEventListener("click", function(e){ e.preventDefault(); var m = document.getElementById("main"); m.focus(); m.scrollIntoView(); });
 buildNav();
 try { var qr = (location.search.match(/[?&]ruta=([\w-]+)/) || [])[1]; if (qr && !location.hash) startRoute(qr); } catch (e) {}

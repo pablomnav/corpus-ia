@@ -863,7 +863,7 @@ function chipRefs(html){
 function home(){
   var nT = GL.length;
   var rv = HOME.review || {};
-  var h = '<div class="hero"><div class="eyebrow">Manual vivo · se actualiza cada semana</div><h1>Corpus de IA y GenAI</h1><p>' + (HOME.intro || "") + '</p><div class="chips">' +
+  var h = '<div class="hero"><div class="eyebrow">Manual vivo · revisado cada mes, con newsletter semanal</div><h1>Corpus de IA y GenAI</h1><p>' + (HOME.intro || "") + '</p><div class="chips">' +
     '<a class="chip primary" href="#' + (CH[0] ? CH[0].slug : "inicio") + '">Empezar por el capítulo 1</a>' +
     '<span class="chip"><b>' + CH.length + '</b> capítulos</span><span class="chip"><b>' + nT + '</b> términos</span>' +
     (rv.last ? '<span class="chip">Última revisión: ' + esc(rv.last) + '</span>' : '') + '</div></div>';

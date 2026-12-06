@@ -821,6 +821,18 @@ section.block > h2{font-size:26px}
   .kc .row{padding:4px 0}
   .kc .tr,.kc .ax .tk{margin-right:48px}
 }
+
+.kc .b.goal{background:var(--pcs);box-shadow:inset 0 0 0 1.5px var(--pc)}
+.kc .g.z0{background:var(--muted);width:1.5px}
+.kc .b.neg{border-radius:4px 0 0 4px}
+.kc .b.pos{border-radius:0 4px 4px 0}
+.kc .v.vneg{transform:translateX(-100%);padding:1px 8px 1px 4px}
+.kc.dv .tr,.kc.dv .ax .tk,.kc.dv .aw{margin-left:56px;margin-right:56px}
+.kc .aw{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.kc .axw{margin-top:0}
+.kc.dv .ax .tk span:first-child{transform:translateX(-50%)}
+@media (max-width:520px){.kc.dv .tr,.kc.dv .ax .tk,.kc.dv .aw{margin-left:48px;margin-right:48px}.kc .v{font-size:12px}}
+.kc .ax .tk span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1065,6 +1077,51 @@ function home(){
 }
 /* Gráficos clave por capítulo. Cada gráfico usa cifras del propio libro y solo se muestra si esas cifras siguen en el texto (anchors). */
 var KEYCHARTS = {
+  "cap-18": [
+    {after: {p: "La IA física, la que actúa"}, type: "bars", max: 1100, ticks: [0, 500, 1000], tickFmt: function(t){ return t === 0 ? "0" : t === 1000 ? "1 millón" : t + ".000"; },
+     anchors: ["unos 50.000 viajes de pago a la semana en mayo de 2024 a 500.000 en marzo de 2026", "superar el millón semanal"],
+     title: "Waymo ha multiplicado por diez sus viajes sin conductor en menos de dos años",
+     sub: "Viajes de pago por semana en Estados Unidos",
+     rows: [
+       {l: "Mayo de 2024", v: 50, vl: "50.000", tip: "Unos 50.000 viajes de pago a la semana"},
+       {l: "Marzo de 2026", s: "Diez ciudades", v: 500, vl: "500.000", tip: "500.000 viajes de pago a la semana en diez ciudades de Estados Unidos"},
+       {l: "Final de 2026", s: "Objetivo de la empresa", v: 1000, goal: true, vl: "1 millón", tip: "Objetivo fijado por Tekedra Mawakana, una de sus dos consejeras delegadas: superar el millón de viajes semanales"}
+     ],
+     src: "Fuente: texto de este capítulo, con datos de TechCrunch y Bloomberg. La barra sin relleno es un objetivo, no un dato."},
+    {after: {p: "Los primeros datos sobre el efecto real"}, type: "diverge", min: -15, max: 15, ticks: [-15, -10, -5, 0, 5, 10, 15], unit: " %",
+     anchors: ["en torno a un 11 % en las ocupaciones más expuestas", "cerca de un 10 % en las menos expuestas"],
+     title: "Entre los más jóvenes, el empleo cae en los trabajos donde la IA puede hacer más tareas",
+     sub: "Variación del empleo de los trabajadores de 22 a 25 años en Estados Unidos, de noviembre de 2022 a junio de 2026",
+     axisL: "← menos empleo", axisR: "más empleo →",
+     rows: [
+       {l: "Ocupaciones más expuestas a la IA", v: -11, vl: "≈ −11 %", tip: "El empleo cayó en torno a un 11 %, sobre todo porque se contrata a menos jóvenes"},
+       {l: "Ocupaciones menos expuestas", v: 10, vl: "≈ +10 %", tip: "El empleo creció cerca de un 10 %"}
+     ],
+     src: "Fuente: texto de este capítulo, con datos del Laboratorio de Economía Digital de Stanford sobre nóminas de ADP (revisión de agosto de 2026)."}
+  ],
+  "cap-10": [
+    {after: {p: "En 2025, dieciséis programadores expertos"}, type: "diverge", min: -30, max: 30, ticks: [-30, -15, 0, 15, 30], unit: " %",
+     anchors: ["esperaban ir un 24 % más rápido", "creían haber ganado un 20 %", "tardaron un 19 % más"],
+     title: "Los programadores creían ir más rápido con IA; el cronómetro dijo lo contrario",
+     sub: "Cambio en la rapidez con IA de dieciséis programadores expertos, ensayo de 2025",
+     axisL: "← más lentos", axisR: "más rápidos →",
+     rows: [
+       {l: "Lo que esperaban", s: "Antes de empezar", v: 24, vl: "+24 %", tip: "Antes de empezar esperaban ir un 24 % más rápido"},
+       {l: "Lo que creyeron", s: "Al terminar", v: 20, vl: "+20 %", tip: "Al terminar creían haber ganado un 20 %"},
+       {l: "Lo que se midió", s: "Con cronómetro", v: -19, vl: "−19 %", tip: "Con IA tardaron un 19 % más"}
+     ],
+     src: "Fuente: ensayo de METR descrito al principio de este capítulo. El estudio es pequeño y las herramientas han mejorado desde entonces."},
+    {after: {p: "La tercera fuente es una encuesta"}, type: "bars", max: 100, ticks: [0, 25, 50, 75, 100], unit: " %",
+     anchors: ["el 80 % dice que la IA ha mejorado su productividad personal", "solo el 37 % atribuye", "apenas un 6 % de las empresas"],
+     title: "Muchos notan la IA en su trabajo; pocas empresas la ven en su beneficio",
+     sub: "Encuesta de McKinsey de 2026 a 1.719 directivos y profesionales de 97 países",
+     rows: [
+       {l: "Dicen que la IA mejora su productividad personal", v: 80, tip: "El 80 % de los encuestados"},
+       {l: "Atribuyen a la IA algún efecto en el beneficio operativo de su empresa", v: 37, tip: "Solo el 37 %; el beneficio operativo es el beneficio antes de intereses e impuestos (EBIT)"},
+       {l: "Empresas que obtienen de la IA al menos el 5 % de su beneficio operativo", v: 6, tip: "Apenas un 6 % de las empresas, las que McKinsey considera de mayor éxito"}
+     ],
+     src: "Fuente: texto de este capítulo, con datos del informe de McKinsey sobre el estado de la IA (2026). Mide opiniones, no tiempos ni cuentas auditadas."}
+  ],
   "cap-16": [
     {after: {table: "Grupo", has: "Evolución del PER"}, type: "bars", max: 40, ticks: [0, 10, 20, 30, 40],
      anchors: ["entre 10 y 11", "Entre 19 y 24", "38 a finales de noviembre", "a 16,7", "a 17,3 el 5 de noviembre", "(20,0)"],
@@ -1130,26 +1187,28 @@ function kcFind(pr, a){
   return w;
 }
 function kcHTML(k){
-  var pct = function(v){ return (100 * v / k.max).toFixed(2) + "%"; }, u = k.unit || "";
-  var grid = k.ticks.map(function(t){ return '<i class="g" style="left:' + pct(t) + '"></i>'; }).join("") + (k.ref ? '<i class="ref" style="left:' + pct(k.ref.v) + '"></i>' : "");
-  var h = '<figure class="kc"><figcaption><span class="kt">' + esc(k.title) + '</span><span class="ks">' + esc(k.sub) + '</span></figcaption>';
+  var mn = k.min || 0, pct = function(v){ return (100 * (v - mn) / (k.max - mn)).toFixed(2) + "%"; }, u = k.unit || "";
+  var sgn = function(v){ return k.type === "diverge" && v > 0 ? "+" : ""; };
+  var grid = k.ticks.map(function(t){ return '<i class="g' + (t === 0 && mn < 0 ? ' z0' : '') + '" style="left:' + pct(t) + '"></i>'; }).join("") + (k.ref ? '<i class="ref" style="left:' + pct(k.ref.v) + '"></i>' : "");
+  var h = '<figure class="kc' + (k.type === "diverge" ? " dv" : "") + '"><figcaption><span class="kt">' + esc(k.title) + '</span><span class="ks">' + esc(k.sub) + '</span></figcaption>';
   if (k.legend) h += '<div class="kl">' + k.legend.map(function(x){ return '<span><i class="' + x[0] + '" style="background:var(' + (x[0] === "a" ? "--muted" : "--pc") + ')"></i>' + esc(x[1]) + '</span>'; }).join("") + '</div>';
   h += '<div class="rows">';
   k.rows.forEach(function(r, i){
-    var mk = "", lab;
+    var mk = "";
     if (k.type === "dumbbell") {
       mk = '<i class="ln" style="left:' + pct(Math.min(r.a, r.z)) + ';width:calc(' + pct(Math.abs(r.z - r.a)) + ')"></i><i class="dt a" style="left:' + pct(r.a) + '"></i><i class="dt z" style="left:' + pct(r.z) + '"></i><span class="v" style="left:' + pct(Math.max(r.a, r.z)) + '">' + kcN(r.z) + '</span>';
-      lab = r.l + ": " + r.tip;
+    } else if (k.type === "diverge") {
+      var lo = Math.min(0, r.v), hi = Math.max(0, r.v), w = (100 * (hi - lo) / (k.max - mn)).toFixed(2) + "%";
+      mk = '<i class="b ' + (r.v < 0 ? "neg" : "pos") + '" style="left:' + pct(lo) + ';width:' + w + '"></i><span class="v ' + (r.v < 0 ? "vneg" : "") + '" style="left:' + pct(r.v) + '">' + esc(r.vl || sgn(r.v) + kcN(r.v) + u) + '</span>';
     } else if (r.lo != null) {
-      mk = '<i class="b" style="width:' + pct(r.lo) + ';border-radius:0"></i><i class="rg" style="left:' + pct(r.lo) + ';width:' + pct(r.hi - r.lo) + '"></i><span class="v" style="left:' + pct(r.hi) + '">' + kcN(r.lo) + '–' + kcN(r.hi) + u + '</span>';
-      lab = r.l + ": " + r.tip;
+      mk = '<i class="b" style="width:' + pct(r.lo) + ';border-radius:0"></i><i class="rg" style="left:' + pct(r.lo) + ';width:' + pct(mn + r.hi - r.lo) + '"></i><span class="v" style="left:' + pct(r.hi) + '">' + kcN(r.lo) + '–' + kcN(r.hi) + u + '</span>';
     } else {
-      mk = '<i class="b" style="width:' + pct(r.v) + '"></i><span class="v" style="left:' + pct(r.v) + '">' + (r.approx ? "≈ " : "") + kcN(r.v) + u + '</span>';
-      lab = r.l + ": " + r.tip;
+      mk = '<i class="b' + (r.goal ? ' goal' : '') + '" style="width:' + pct(r.v) + '"></i><span class="v" style="left:' + pct(r.v) + '">' + esc(r.vl || (r.approx ? "≈ " : "") + kcN(r.v) + u) + '</span>';
     }
-    h += '<div class="row" tabindex="0" data-i="' + i + '" aria-label="' + esc(lab) + '"><div class="rl">' + esc(r.l) + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</div><div class="tr">' + grid + mk + '</div></div>';
+    h += '<div class="row" tabindex="0" data-i="' + i + '" aria-label="' + esc(r.l + ": " + r.tip) + '"><div class="rl">' + esc(r.l) + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</div><div class="tr">' + grid + mk + '</div></div>';
   });
-  h += '</div><div class="ax" aria-hidden="true"><span></span><div class="tk">' + k.ticks.map(function(t){ return '<span style="left:' + pct(t) + '">' + kcN(t) + '</span>'; }).join("") + '</div></div>';
+  h += '</div><div class="ax" aria-hidden="true"><span></span><div class="tk">' + k.ticks.map(function(t){ return '<span style="left:' + pct(t) + '">' + (k.tickFmt ? k.tickFmt(t) : sgn(t) + kcN(t)) + '</span>'; }).join("") + '</div></div>';
+  if (k.axisL || k.axisR) h += '<div class="ax axw" aria-hidden="true"><span></span><div class="aw"><span>' + esc(k.axisL || "") + '</span><span>' + esc(k.axisR || "") + '</span></div></div>';
   if (k.ref) h += '<p class="rfl">│ ' + esc(k.ref.label) + '</p>';
   h += '<p class="src">' + esc(k.src) + '</p><div class="tip" hidden role="status"></div></figure>';
   return h;

@@ -833,6 +833,48 @@ section.block > h2{font-size:26px}
 .kc.dv .ax .tk span:first-child{transform:translateX(-50%)}
 @media (max-width:520px){.kc.dv .tr,.kc.dv .ax .tk,.kc.dv .aw{margin-left:48px;margin-right:48px}.kc .v{font-size:12px}}
 .kc .ax .tk span{white-space:nowrap}
+/* Fase 9: esquemas */
+.kc .kl i{background:var(--muted)}
+.prof{display:grid;gap:10px}
+.prof .pr{display:grid;grid-template-columns:minmax(130px,30%) minmax(0,1fr);gap:12px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.prof .pr:first-child{border-top:0}
+.prof .rl{font-size:14px;font-weight:500;line-height:1.3}
+.prof .rl small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.prof .cs{display:flex;flex-wrap:wrap;gap:6px}
+.prof .c{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--paper)}
+.prof .c.a,.prof .c.z{color:var(--ink);border-color:var(--ink);background:var(--surface);font-weight:500}
+.prof .c i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.prof .c .da{background:var(--muted)}.prof .c .dz{background:var(--pc)}
+.kc .tr.lv{display:flex;align-items:center;gap:4px;margin-right:0;height:auto}
+.kc .sg{width:44px;height:14px;border-radius:3px;background:var(--line)}
+.kc .sg.on{background:var(--pc)}
+.kc .sg.half{background:linear-gradient(90deg,var(--pc) 50%,var(--line) 50%)}
+.kc .lvl{font-size:13px;color:var(--ink);margin-left:10px}
+.spec3 .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:600;position:relative;padding-bottom:12px;margin-bottom:14px}
+.spec3 .axis::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--pcs),var(--pc))}
+.spec3 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.spec3 .col{background:var(--paper);border-radius:10px;padding:12px 14px;position:relative}
+.spec3 .col b{display:block;font-size:15px;line-height:1.3;margin-bottom:6px}
+.spec3 .lbl{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:8px}
+.spec3 .col p{margin:2px 0 0;font-size:14px;line-height:1.45}
+.spec3 .nd{position:absolute;top:-24px;width:12px;height:12px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px var(--surface)}
+.spec3 .c0 .nd{left:8px}.spec3 .c1 .nd{left:calc(50% - 6px)}.spec3 .c2 .nd{right:8px}
+.cyc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:ph}
+.cyc > li{position:relative;background:var(--paper);border-radius:10px;padding:12px 14px;counter-increment:ph}
+.cyc > li + li::before{content:"→";position:absolute;left:-17px;top:12px;color:var(--muted);font-size:16px}
+.cyc .ph{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--pc);font-weight:600;margin-bottom:6px}
+.cyc .ph::before{content:counter(ph) ". "}
+.cyc ul{margin:0;padding-left:18px}
+.cyc ul li{font-size:14px;line-height:1.45;margin:0 0 6px}
+.kc .back{font-size:13px;color:var(--muted);margin:12px 0 0}
+.prose ol.cyc{padding-left:0;margin:0}.prose .cyc > li{margin:0}
+@media (max-width:640px){
+  .prof .pr{grid-template-columns:1fr;gap:6px}
+  .spec3 .cols,.cyc{grid-template-columns:1fr}
+  .spec3 .nd{display:none}
+  .cyc > li + li::before{content:"↓";left:14px;top:-20px}
+  .kc .sg{width:30px}
+}
 </style>
 </head>
 <body>
@@ -1232,6 +1274,63 @@ function keyCharts(pr, slug){
     });
   });
 }
+/* Esquemas para capítulos sin cifras. Se construyen con las tablas y frases del propio libro; si no las encuentran, no se muestran. */
+function dgTable(pr, first, has){ var r = null; pr.querySelectorAll("table").forEach(function(t){ if (r) return; var th = t.querySelectorAll("th"); if (th.length && th[0].textContent.trim() === first && t.textContent.indexOf(has) >= 0) r = t; }); return r; }
+function dgRows(t){ return [].slice.call(t.querySelectorAll("tbody tr, tr")).filter(function(tr){ return tr.querySelector("td"); }).map(function(tr){ return [].slice.call(tr.children).map(function(c){ return c.textContent.trim(); }); }); }
+function dgAfter(node){ var w = node.closest ? (node.closest(".table-wrap") || node) : node; if (w.nextElementSibling && w.nextElementSibling.classList.contains("scroll-hint")) w = w.nextElementSibling; return w; }
+function dgFig(title, sub, body, src){ return '<figure class="kc dg"><figcaption><span class="kt">' + esc(title) + '</span>' + (sub ? '<span class="ks">' + esc(sub) + '</span>' : '') + '</figcaption>' + body + '<p class="src">' + esc(src) + '</p></figure>'; }
+function dgNo(slug, why){ if (window.console) console.warn("Esquema oculto en " + slug + ": " + why); return null; }
+function cap1st(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+var DIAGRAMS = {
+  "cap-3": function(pr){
+    var txt = pr.textContent.replace(/\s+/g, " ");
+    if (txt.indexOf("el modelo del portátil es de pesos abiertos, pequeño, estándar y de texto") < 0 || txt.indexOf("es cerrado, de frontera, de razonamiento y multimodal") < 0) return dgNo("cap-3", "cambió la frase de ejemplo");
+    var t = dgTable(pr, "Eje", "Categorías"); if (!t) return dgNo("cap-3", "no está la tabla de ejes");
+    var A = ["pequeño", "estándar", "texto", "de pesos abiertos"], Z = ["frontera", "de razonamiento", "multimodal", "cerrado"];
+    var body = '<div class="kl"><span><i style="background:var(--muted)"></i>El modelo del portátil</span><span><i style="background:var(--pc)"></i>El de pago de los grandes laboratorios</span></div><div class="prof">';
+    dgRows(t).forEach(function(r){
+      var cats = r[2].split(/,\s*/);
+      body += '<div class="pr"><div class="rl">' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></div><div class="cs">' + cats.map(function(c){ var n = norm(c.replace(/\s*\(.*\)/, "")); var a = A.some(function(x){ return norm(x) === n; }), z = Z.some(function(x){ return norm(x) === n; }); return '<span class="c' + (a ? " a" : "") + (z ? " z" : "") + '">' + (a ? '<i class="da" aria-hidden="true"></i>' : "") + (z ? '<i class="dz" aria-hidden="true"></i>' : "") + esc(cap1st(c)) + (a ? '<span class="sr"> (modelo del portátil)</span>' : "") + (z ? '<span class="sr"> (modelo de los grandes laboratorios)</span>' : "") + '</span>'; }).join("") + '</div></div>';
+    });
+    body += '</div>';
+    var p = [].slice.call(pr.querySelectorAll("p")).filter(function(x){ return x.textContent.indexOf("Con esos ejes") === 0; })[0];
+    return {after: p || dgAfter(t), html: dgFig("Dos modelos que se llaman igual y no coinciden en ningún eje", "Cada fila es uno de los cuatro ejes; el punto marca dónde cae cada modelo", body, "Fuente: tabla de ejes y ejemplo de este capítulo.")};
+  },
+  "cap-9": function(pr){
+    var t = dgTable(pr, "Foso", "Solidez hoy"); if (!t) return dgNo("cap-9", "no está la tabla de fosos");
+    var L = {"baja": 1, "media-baja": 1.5, "media": 2, "media-alta": 2.5, "alta": 3};
+    var rows = dgRows(t).map(function(r){ return {l: r[0], s: r[1], lv: r[2], v: L[norm(r[2])]}; });
+    if (rows.some(function(r){ return !r.v; })) return dgNo("cap-9", "nivel de solidez desconocido");
+    rows.sort(function(a, b){ return b.v - a.v; });
+    var top = rows.filter(function(r){ return r.v === rows[0].v; });
+    if (top.length !== 1 || norm(top[0].l) !== "distribucion") return dgNo("cap-9", "el foso más sólido ya no es la distribución");
+    var body = '<div class="rows">' + rows.map(function(r){ return '<div class="row"><div class="rl">' + esc(r.l) + '<small>' + esc(r.s) + '</small></div><div class="tr lv">' + [1, 2, 3].map(function(k){ return '<i class="sg' + (r.v >= k ? " on" : r.v >= k - 0.5 ? " half" : "") + '"></i>'; }).join("") + '<span class="lvl">' + esc(r.lv) + '</span></div></div>'; }).join("") + '</div>';
+    return {after: dgAfter(t), html: dgFig("Llegar al usuario donde ya está es hoy el foso más sólido", "Solidez de cada foso, de menos a más", body, "Fuente: tabla de fosos de este capítulo.")};
+  },
+  "cap-12": function(pr){
+    var t = dgTable(pr, "Modelo", "Cuándo encaja"); if (!t) return dgNo("cap-12", "no está la tabla de modelos");
+    var rows = dgRows(t), pos = {"centro de excelencia": 0, "mixto (centro y radios)": 1, "descentralizado": 2}, by = [];
+    rows.forEach(function(r){ var k = pos[norm(r[0])]; if (k != null) by[k] = r; });
+    if (by.filter(Boolean).length !== 3) return dgNo("cap-12", "cambiaron los modelos de organización");
+    var body = '<div class="spec3"><div class="axis"><span>Más coherencia</span><span>Más velocidad</span></div><div class="cols">' + by.map(function(r, i){ return '<div class="col c' + i + '"><i class="nd" aria-hidden="true"></i><b>' + esc(r[0]) + '</b><span class="lbl">Cuándo encaja</span><p>' + esc(r[4]) + '</p></div>'; }).join("") + '</div></div>';
+    return {after: dgAfter(t), html: dgFig("Tres formas de organizar la IA, de más coherencia a más velocidad", "", body, "Fuente: tabla de modelos de organización de este capítulo.")};
+  },
+  "cap-19": function(pr){
+    var h2 = pr.querySelector('[id="principios-para-decidir-en-incertidumbre"]'); if (!h2) return dgNo("cap-19", "no está la sección de principios");
+    var ol = h2.nextElementSibling; while (ol && ol.tagName !== "OL" && ol.tagName !== "H2") ol = ol.nextElementSibling;
+    if (!ol || ol.tagName !== "OL") return dgNo("cap-19", "no está la lista de principios");
+    var P = [].slice.call(ol.querySelectorAll(":scope > li > strong")).map(function(s){ return s.textContent.trim().replace(/\.$/, ""); });
+    var ph = [["Antes de decidir", /^separar|^decidir de antemano|^probar/i], ["Al decidir", /^preferir/i], ["Después de decidir", /^medir|^vigilar/i]];
+    var groups = ph.map(function(x){ return P.filter(function(p){ return x[1].test(p); }); });
+    if (P.length !== 6 || groups.reduce(function(a, g){ return a + g.length; }, 0) !== 6) return dgNo("cap-19", "cambiaron los principios");
+    var body = '<ol class="cyc">' + ph.map(function(x, i){ return '<li><span class="ph">' + esc(x[0]) + '</span><ul>' + groups[i].map(function(p){ return '<li>' + esc(p) + '</li>'; }).join("") + '</ul></li>'; }).join("") + '</ol><p class="back">↺ Cuando el cuadro de mando cambia de forma relevante, la decisión vuelve al primer paso</p>';
+    return {after: ol, html: dgFig("Los seis principios, en el momento de la decisión en que se aplican", "", body, "Fuente: principios de este capítulo, agrupados por el momento en que sirven.")};
+  }
+};
+function diagrams(pr, slug){
+  var f = DIAGRAMS[slug]; if (!f) return; var r = f(pr); if (!r || !r.after) return;
+  var node = el(r.html).firstChild; r.after.parentNode.insertBefore(node, r.after.nextSibling);
+}
 function chapter(c, focus){
   var prev = CH[c.i - 1], next = CH[c.i + 1];
   var mins = Math.max(1, Math.round(c.words / 210));
@@ -1251,6 +1350,7 @@ function chapter(c, focus){
   try { explorables(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
   glossify(pr);
   try { keyCharts(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
+  try { diagrams(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
   bindToc(); spy(); trackRead();
   try { routeBar(c.slug); } catch (e) { if (window.console) console.warn(e); }
   setActive(c.slug); document.title = c.title + " · La IA, explicada";

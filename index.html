@@ -2335,10 +2335,11 @@ function tools(pr, slug){
 }
 
 /* Fase 3b: explorables y herramientas restantes */
-function findH2(pr, title){ var n = norm(title), r = null; pr.querySelectorAll("h2").forEach(function(h){ if (!r && norm(h.textContent.trim()) === n) r = h; }); return r; }
+function findH2(pr, title){ var n = norm(title), r = null; pr.querySelectorAll("h2, h3").forEach(function(h){ if (!r && norm(h.textContent.trim()) === n) r = h; }); return r; }
 function secOf(pr, title){
   var h = findH2(pr, title); if (!h) return null;
-  var out = [], e = h; while ((e = e.nextElementSibling) && e.nodeName !== "H2" && !e.classList.contains("minimap")) out.push(e);
+  var stop = h.nodeName === "H3" || arguments[2] ? /^H[23]$/ : /^H2$/;
+  var out = [], e = h; while ((e = e.nextElementSibling) && !stop.test(e.nodeName) && !e.classList.contains("minimap")) out.push(e);
   return {h: h, els: out, end: out.length ? beforeBridge(out[out.length - 1], h) : h};
 }
 function endOf(pr, title){ var s = secOf(pr, title); return s ? s.end : null; }
@@ -2825,13 +2826,13 @@ function explorables(pr, slug){
     answer: "Chinchilla tenía 70.000 millones de parámetros, se entrenó con 1,4 billones de tokens y superó a Gopher.",
     look: "con el cómputo fijo, más modelo significa menos datos. La pérdida es mínima hacia 20 tokens por parámetro. Estimación con la fórmula publicada por Hoffmann y otros (2022), con cómputo ≈ 6 × parámetros × tokens; la regla de Kaplan se ancla en el tamaño de Gopher.", build: buildScale});
   if (slug === "cap-5") {
-    s = secOf(pr, "De chatbot a agente: un espectro"); T = tableIn(s);
+    s = secOf(pr, "Del asistente al agente", true); T = tableIn(s);
     if (T && T.rows.length >= 3) makeViz(s.end, {title: "¿Cuánta autonomía necesita?", look: "lo que cambia de un nivel a otro es quién decide los pasos. Más autonomía es más flexible, pero también más cara y menos predecible.", build: function(b, f){ buildSpectrum(b, f, T); }});
     makeViz(endOf(pr, "Cómo funciona el bucle"), {kicker: "Esquema", title: "Qué pasa por debajo de un agente, vuelta a vuelta", look: "el modelo solo decide; el arnés comprueba y ejecuta, y cada resultado se suma a lo que el modelo tiene que volver a leer en la vuelta siguiente. Las cifras de tokens son ilustrativas. Avanza con los botones o con las flechas ← → del teclado.", build: buildLoop});
-    makeViz(endOf(pr, "Orquestación, herramientas y memoria"), {kicker: "Esquema", title: "Quién hace qué cuando preguntas por un pedido", look: "el modelo solo escribe texto; la orquestación es quien llama a las herramientas y a la memoria. Avanza paso a paso con los botones o con las flechas ← → del teclado.", build: buildOrch});
+    makeViz(endOf(pr, "Darle manos: orquestación, herramientas y memoria"), {kicker: "Esquema", title: "Quién hace qué cuando preguntas por un pedido", look: "el modelo solo escribe texto; la orquestación es quien llama a las herramientas y a la memoria. Avanza paso a paso con los botones o con las flechas ← → del teclado.", build: buildOrch});
     s = secOf(pr, "Qué cambia cada opción de tu asistente"); var T3 = tableIn(s);
     if (T3) { var a3 = T3.el; while (a3.parentNode && a3.parentNode !== s.h.parentNode) a3 = a3.parentNode; makeViz(a3, {kicker: "Herramienta", title: "Un asistente por dentro: qué hace cada botón", look: "cada botón activa una pieza del sistema: el modelo, el contexto que lee, las herramientas que puede usar o los permisos que le das. La interfaz es genérica: los asistentes reales colocan estos controles de formas distintas.", build: function(b){ buildAssistant(b, T3); }}, "replace"); }
-    s = secOf(pr, "Prompting, RAG, fine-tuning y agentes: cuándo usar cada uno"); var T2 = tableIn(s);
+    s = secOf(pr, "Adaptar el modelo: instrucciones, documentos o reentrenamiento"); var T2 = tableIn(s);
     if (T2) makeViz(s.end, {kicker: "Herramienta", title: "¿Qué técnica necesito?", look: "se empieza siempre por el prompting y se sube de escalón solo si queda una brecha clara.", build: function(b, f){ buildTech(b, f, T2); }});
   }
   if (slug === "cap-6") {

@@ -875,6 +875,14 @@ section.block > h2{font-size:26px}
   .cyc > li + li::before{content:"↓";left:14px;top:-20px}
   .kc .sg{width:30px}
 }
+
+/* Cinco ideas: lista editorial */
+.ideas{grid-template-columns:1fr;gap:0;max-width:52em}
+.idea{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;align-items:start;border-top:1px solid var(--line);padding:18px 0 16px}
+.idea:first-child{border-top:2px solid var(--ink)}
+.idea .k{font-size:38px}
+.idea p{margin:2px 0 0}
+@media (max-width:520px){.idea{grid-template-columns:40px minmax(0,1fr);gap:12px}.idea .k{font-size:30px}}
 </style>
 </head>
 <body>
@@ -1097,7 +1105,7 @@ function home(){
     h += '</div></section>';
   }
   if ((HOME.ideas || []).length) {
-    h += '<section class="block"><h2>Tres ideas que recorren el manual</h2><p class="sub">Si solo te quedas con algo, que sea esto.</p><div class="ideas">';
+    h += '<section class="block"><h2>' + (["", "Una idea", "Dos ideas", "Tres ideas", "Cuatro ideas", "Cinco ideas", "Seis ideas", "Siete ideas"][HOME.ideas.length] || "Las ideas") + ' que recorren el libro</h2><p class="sub">Si solo te quedas con algo, que sea esto.</p><div class="ideas">';
     HOME.ideas.forEach(function(t, i){ h += '<div class="idea"><span class="k">' + (i + 1) + '</span><p>' + t + '</p></div>'; });
     h += '</div></section>';
   }

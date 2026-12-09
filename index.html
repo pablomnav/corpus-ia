@@ -2042,8 +2042,8 @@ function review(){
 var vizN = 0;
 function sectionEnd(pr, id){
   var h = document.getElementById(id); if (!h || !pr.contains(h)) return null;
-  var el = h, last = h;
-  while ((el = el.nextElementSibling) && !/^H2$/.test(el.nodeName) && !el.classList.contains("minimap")) last = el;
+  var el = h, last = h, stop = h.nodeName === "H3" ? /^H[23]$/ : /^H2$/;
+  while ((el = el.nextElementSibling) && !stop.test(el.nodeName) && !el.classList.contains("minimap")) last = el;
   return beforeBridge(last, h);
 }
 /* El párrafo-puente que cierra el capítulo queda siempre al final de su sección */
@@ -2214,11 +2214,11 @@ function buildStack(body, fig, items, rows){
 
 function widgets(pr, slug){
   if (slug === "cap-2") {
-    makeViz(sectionEnd(pr, "qué-hay-físicamente-dentro-pesos-matrices-y-memoria"), {title: "¿Cabe este modelo en tu equipo?", q: "¿Cabe un modelo de 70B en un portátil de 32 GB?",
+    makeViz(sectionEnd(pr, "pesos-matrices-y-memoria"), {title: "¿Cabe este modelo en tu equipo?", q: "¿Cabe un modelo de 70B en un portátil de 32 GB?",
       opts: [["Sí, tal cual", 0], ["Sí, si se reduce a 4 bits", 0], ["No, ni siquiera a 4 bits", 1]],
       answer: "A 4 bits, 70.000 millones de parámetros ocupan unos 35 GB solo en pesos: más que los 32 GB del portátil.",
       look: "la memoria es parámetros × bytes por parámetro. Bajar de 16 a 4 bits divide el tamaño entre cuatro; por eso la cuantización decide qué corre en un portátil.", build: buildMem});
-    makeViz(sectionEnd(pr, "cómo-escribe-una-respuesta-paso-a-paso"), {title: "De la frase al siguiente token, paso a paso", q: "¿Cuánto escribe el modelo en cada vuelta?",
+    makeViz(sectionEnd(pr, "cómo-escribe-paso-a-paso"), {title: "De la frase al siguiente token, paso a paso", q: "¿Cuánto escribe el modelo en cada vuelta?",
       opts: [["Una frase completa", 0], ["Un token (un trozo de palabra)", 1], ["Un párrafo", 0]],
       answer: "Escribe un token cada vez y vuelve a leerlo todo antes de escribir el siguiente.",
       look: "los cinco pasos se repiten por cada token. Usa los botones o las flechas ← → del teclado.", build: buildPipeline});
@@ -2804,15 +2804,15 @@ function explorables(pr, slug){
     }
   }
   if (slug === "cap-2") {
-    makeViz(endOf(pr, "Cómo aprende: entrenamiento"), {title: "Ajusta los diales", q: "En cada paso de entrenamiento, ¿cómo cambian los pesos?",
+    makeViz(endOf(pr, "Cómo aprende"), {title: "Ajusta los diales", q: "En cada paso de entrenamiento, ¿cómo cambian los pesos?",
       opts: [["Saltan directamente al valor correcto", 0], ["Se corrigen un poco en la dirección que reduce el error", 1], ["Cambian al azar hasta acertar", 0]],
       answer: "Es el descenso de gradiente: se mide el error y cada peso se mueve un poco en la dirección que más lo reduce.",
       look: "esta recta tiene 2 pesos; un modelo grande tiene miles de millones, pero se entrenan con la misma idea, repetida billones de veces.", build: buildDials});
-    makeViz(endOf(pr, "Ejecutar: inferencia y por qué cada respuesta cuesta"), {title: "Cuenta los tokens de una frase", q: "La misma frase en español y en inglés: ¿cuál usa más tokens?",
+    makeViz(endOf(pr, "Inferencia: por qué cada respuesta cuesta"), {title: "Cuenta los tokens de una frase", q: "La misma frase en español y en inglés: ¿cuál usa más tokens?",
       opts: [["La española", 1], ["La inglesa", 0], ["Las dos igual", 0]],
       answer: "El español suele necesitar más tokens por palabra, porque los tokenizadores se construyeron con mucho más texto en inglés.",
       look: "cada color es un token. Las palabras frecuentes caben en uno; las raras o largas se parten en varios.", build: buildTokenizer});
-    var em = endOf(pr, "Embeddings y atención, a nivel conceptual") || endOf(pr, "Cómo escribe una respuesta, paso a paso");
+    var em = endOf(pr, "Embeddings y atención, a nivel conceptual") || endOf(pr, "Cómo escribe, paso a paso");
     var f1 = makeViz(em, {title: "El significado como posición", q: "En un mapa de significados, ¿dónde crees que queda «banco»?",
       opts: [["Junto a «dinero» y «préstamo»", 0], ["Junto a «silla» y «plaza»", 0], ["A medio camino entre los dos grupos", 1]],
       answer: "Un solo vector tiene que servir para los dos sentidos, así que queda entre ambos grupos. Es la atención la que decide el sentido en cada frase.",

@@ -825,6 +825,26 @@ section.block > h2{font-size:26px}
 .kc .cl p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
 .kc .cl p.ej{color:var(--muted);font-size:13px}
 @media (max-width:640px){.kc .circ{grid-template-columns:1fr}.kc .circ .cvz{max-width:300px;margin:0 auto;width:100%}}
+.hx .hx-track{position:relative;height:96px;margin:6px 6px 18px}
+.hx .hx-bar{position:absolute;left:0;right:0;bottom:8px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.hx .hx-bar i{position:absolute;top:0;bottom:0}
+.hx .hx-dot{position:absolute;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--pc);padding:0;cursor:pointer}
+.hx .hx-dot:hover{transform:scale(1.35)}
+.hx .hx-ticks{position:absolute;left:0;right:0;bottom:-14px;height:14px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.hx .hx-ticks span{position:absolute;transform:translateX(-50%)}
+.hx .hx-ticks span:first-child{transform:none}.hx .hx-ticks span:last-child{transform:translateX(-100%)}
+.hx .hx-list{display:grid;gap:18px;margin-top:26px}
+.hx .hx-eh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px;font-family:var(--display);font-size:17px;line-height:1.3}
+.hx .hx-eh small{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400}
+.hx .hx-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ec);color:var(--ink);font-family:var(--mono);font-size:12px;font-weight:600;flex:none;align-self:center}
+.hx .hx-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.hx .hx-card{margin:0;padding:10px 12px 11px;border:1px solid var(--line);border-left:4px solid var(--ec);border-radius:8px;background:var(--surface);display:flex;flex-direction:column;gap:3px}
+.hx .hx-card time{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hx .hx-card strong{font-size:14.5px;line-height:1.35;font-weight:600}
+.hx .hx-card span{font-size:13px;line-height:1.45;color:var(--muted)}
+.hx .hx-card.flash{animation:hxf 1.2s ease}
+@keyframes hxf{0%{box-shadow:0 0 0 3px var(--pc)}100%{box-shadow:0 0 0 0 transparent}}
+@media (max-width:520px){.hx .hx-track{height:110px;margin:6px 2px 18px}.hx .hx-cards{grid-template-columns:1fr}}
 .kc .src{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5}
 .kc .tip{position:absolute;z-index:5;max-width:300px;background:var(--ink);color:var(--surface);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .kc .tip[hidden]{display:none}
@@ -1070,6 +1090,7 @@ function enhance(root){
     box.innerHTML = '<span class="tag">' + label + '</span>';
     p.parentNode.insertBefore(box, p); box.appendChild(p);
     if (kind === "tecnico" && /^Técnico en 5 minutos\.?$/.test(t)) { var nt = s.nextSibling; p.removeChild(s); if (nt && nt.nodeType === 3) nt.nodeValue = nt.nodeValue.replace(/^\s+/, ""); }
+    if (kind === "tecnico") { var tn = box.nextElementSibling; while (tn && tn.nodeName === "P" && !tn.querySelector("strong:first-child") && !isBridgeP(tn)) { var tc = tn; tn = tn.nextElementSibling; box.appendChild(tc); } }
     if (kind === "marco") {
       var nx = box.nextElementSibling, steps = 0;
       while (nx && steps < 2 && /^(DIV|OL|UL|P)$/.test(nx.nodeName) && !(nx.nodeName === "P" && nx.querySelector("strong:first-child")) && !isBridgeP(nx) && !nx.classList.contains("callout")) {
@@ -1395,6 +1416,7 @@ function chapter(c, focus){
   try { widgets(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
   try { tools(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
   try { explorables(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
+  if (c.slug === "cap-1") { try { hitosViz(pr); } catch (e) { if (window.console) console.warn(e); } }
   glossify(pr);
   try { keyCharts(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
   try { diagrams(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
@@ -1731,6 +1753,42 @@ function quizzes(pr, slug){
     }
     draw();
   });
+}
+
+/* Cap. 1: cronología por eras */
+function hitosViz(pr){
+  var h2 = pr.querySelector('h2#hitos'); if (!h2) return;
+  var ol = h2.nextElementSibling; while (ol && !(ol.matches && ol.matches("ol.timeline")) && ol.tagName !== "H2") ol = ol.nextElementSibling;
+  if (!ol || ol.tagName !== "OL") return;
+  var et = dgTable(pr, "Era", "Años"); if (!et) return;
+  var eras = dgRows(et).map(function(r, k){ var m = r[1].match(/(\d{4})\D+(\d{4})/); return {n: k + 1, name: r[0].replace(/^\d+\.\s*/, ""), a: m ? +m[1] : 0, b: m ? +m[2] : 9999, yrs: r[1]}; });
+  var MES = {ene:0, feb:1, mar:2, abr:3, may:4, jun:5, jul:6, ago:7, sep:8, oct:9, nov:10, dic:11};
+  var items = [].slice.call(ol.querySelectorAll(":scope > li")).map(function(li){
+    var t = li.querySelector("time"), st = li.querySelector(".ev strong"), sp = li.querySelector(".ev span");
+    var tx = t ? t.textContent.trim() : "", ys = tx.match(/\d{4}/g), y = ys ? +ys[ys.length - 1] : NaN, mm = tx.match(/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/);
+    var e = eras.filter(function(x){ return y >= x.a && y <= x.b; })[0];
+    return {date: tx, y: y, x: y + (mm ? MES[mm[1]] / 12 : 0.5), title: st ? st.innerHTML : "", why: sp ? sp.innerHTML : "", era: e ? e.n : 0};
+  });
+  if (items.length < 4 || items.some(function(i){ return !i.era || isNaN(i.y); })) { if (window.console) console.warn("Cronología sin rediseño: fecha o era no reconocida"); return; }
+  var lo = eras[0].a, hi = Math.max(eras[eras.length - 1].b + 1, items[items.length - 1].x + 0.5), span = hi - lo;
+  var pct = function(v){ return ((v - lo) / span * 100).toFixed(2); };
+  var col = function(n){ return "color-mix(in srgb, var(--pc) " + Math.round(30 + 70 * (n - 1) / Math.max(1, eras.length - 1)) + "%, var(--surface))"; };
+  var last = -99, row = 0, track = '<div class="hx-track" aria-hidden="true"><div class="hx-bar">' + eras.map(function(e){ return '<i style="left:' + pct(e.a) + '%;width:' + (pct(Math.min(e.b + 1, hi)) - pct(e.a)).toFixed(2) + '%;background:' + col(e.n) + '"></i>'; }).join("") + '</div>';
+  items.forEach(function(it, k){
+    var p = +pct(it.x); row = (p - last < 2.2) ? row + 1 : 0; last = p;
+    track += '<button type="button" class="hx-dot" data-k="' + k + '" style="left:' + p + '%;bottom:' + (16 + row * 13) + 'px;background:' + col(it.era) + '" title="' + esc(it.date + ": " + it.title.replace(/<[^>]+>/g, "")) + '" tabindex="-1"></button>';
+  });
+  var ticks = [1950, 1970, 1990, 2010, 2026].filter(function(y){ return y >= lo && y <= hi; });
+  track += '<div class="hx-ticks">' + ticks.map(function(y){ return '<span style="left:' + pct(y) + '%">' + y + '</span>'; }).join("") + '</div></div>';
+  var recent = items.filter(function(i){ return i.y >= 2017; }).length;
+  var list = '<div class="hx-list">' + eras.map(function(e){
+    var its = items.map(function(i, k){ i.k = k; return i; }).filter(function(i){ return i.era === e.n; }); if (!its.length) return "";
+    return '<section class="hx-era" style="--ec:' + col(e.n) + '"><h3 class="hx-eh"><span class="hx-n">' + e.n + '</span>' + esc(e.name) + '<small>' + esc(e.yrs) + '</small></h3><ol class="hx-cards">' +
+      its.map(function(i){ return '<li class="hx-card" id="hx-' + i.k + '"><time>' + esc(i.date) + '</time><strong>' + i.title + '</strong>' + (i.why ? '<span>' + i.why + '</span>' : '') + '</li>'; }).join("") + '</ol></section>';
+  }).join("") + '</div>';
+  var fig = el('<figure class="kc hx"><figcaption><span class="kt">' + items.length + ' hitos en siete décadas, ' + recent + ' de ellos desde 2017</span><span class="ks">Cada punto es un hito; el color marca su era. Pulsa un punto para ir a él.</span></figcaption>' + track + list + '</figure>').firstChild;
+  ol.parentNode.insertBefore(fig, ol); ol.parentNode.removeChild(ol);
+  fig.querySelectorAll(".hx-dot").forEach(function(b){ b.addEventListener("click", function(){ var c = fig.querySelector("#hx-" + b.getAttribute("data-k")); if (!c) return; c.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block: "center"}); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }); });
 }
 
 /* Cap. 14: subsecciones plegables y mapa de las cuatro preguntas */

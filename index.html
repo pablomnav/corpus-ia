@@ -392,11 +392,11 @@ figure.viz{margin:22px 0 28px;border:1px solid var(--line);border-radius:10px;ba
 .stack{display:flex;flex-direction:column-reverse;gap:6px;margin:10px 0;padding:0;list-style:none}
 .prose ol.stack{padding-left:0;margin:10px 0}
 .stack li{margin:0}
-.stack button{width:100%;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--c-model);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:48px}
-.stack li:nth-child(1) button{border-left-color:var(--muted)}
-.stack li:nth-child(5) button{border-left-color:var(--c-cost)}
-.stack li:nth-child(6) button{border-left-color:var(--c-value)}
-.stack button[aria-expanded="true"]{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.stack:not(.table-wrap) button{width:100%;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--c-model);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:48px}
+.stack:not(.table-wrap) li:nth-child(1) button{border-left-color:var(--muted)}
+.stack:not(.table-wrap) li:nth-child(5) button{border-left-color:var(--c-cost)}
+.stack:not(.table-wrap) li:nth-child(6) button{border-left-color:var(--c-value)}
+.stack:not(.table-wrap) button[aria-expanded="true"]{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .stack .no{font-family:var(--mono);color:var(--muted)}
 .stack .det{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;margin:-6px 0 0;padding:10px 14px;font-size:14px}
 .stack .det p{margin:0 0 6px}
@@ -845,6 +845,52 @@ section.block > h2{font-size:26px}
 .hx .hx-card.flash{animation:hxf 1.2s ease}
 @keyframes hxf{0%{box-shadow:0 0 0 3px var(--pc)}100%{box-shadow:0 0 0 0 transparent}}
 @media (max-width:520px){.hx .hx-track{height:110px;margin:6px 2px 18px}.hx .hx-cards{grid-template-columns:1fr}}
+.asst{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:10px;display:flex;flex-direction:column;gap:10px}
+.as-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.as-chat{display:flex;flex-direction:column;gap:8px;padding:4px 6px;min-height:86px}
+.as-u{align-self:flex-end;max-width:78%;margin:0;background:var(--accent-soft);color:var(--ink);padding:8px 12px;border-radius:14px 14px 4px 14px;font-size:14px}
+.as-a{margin:0;display:flex;flex-direction:column;gap:6px;max-width:80%}
+.as-a i{display:block;height:8px;border-radius:4px;background:var(--line)}.as-a i.s{width:60%}
+.as-comp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px}
+.as-ph{margin:0 4px 10px;color:var(--muted);font-size:14px}
+.as-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.as-sp{flex:1}
+.ab{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.ab:hover{border-color:var(--pc)}
+.ab.sel{background:var(--pc);border-color:var(--pc);color:var(--surface)}
+.ab-doc{width:32px;padding:0;justify-content:center}
+.as-send{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--surface)}
+.as-hint{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.as-pieces{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.as-pieces span{font-size:12px;font-family:var(--mono);padding:3px 9px;border-radius:12px;border:1px dashed var(--line);color:var(--muted)}
+.as-pieces span.on{border-style:solid;border-color:var(--pc);background:color-mix(in srgb, var(--pc) 15%, var(--surface));color:var(--ink)}
+.as-info{border-left:4px solid var(--pc);background:var(--surface);border-radius:0 8px 8px 0;padding:10px 14px}
+.as-t{font-weight:600;margin:0 0 6px;font-size:15px}
+.as-info dl{margin:0;display:grid;gap:6px}.as-info dl div{display:grid;grid-template-columns:150px 1fr;gap:10px}
+.as-info dt{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:2px}
+.as-info dd{margin:0;font-size:14px;line-height:1.45}
+.as-info .g dt{color:var(--good, #2e7d32)}.as-info .p dt{color:var(--warm)}
+.as-w{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+@media (max-width:520px){.as-info dl div{grid-template-columns:1fr;gap:2px}.ab span{display:none}.ab-ins span,.ab-mem span{display:inline}.as-u{max-width:90%}}
+.lp{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:18px;align-items:start}
+.lp-svg{width:100%;height:auto;display:block}
+.lp-mk{fill:var(--muted)}
+.lp-ar{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round}
+.lp-dash{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}
+.lp-n rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5;transition:fill .15s,stroke .15s}
+.lp-n text{text-anchor:middle;font-family:var(--body);font-size:13px;font-weight:600;fill:var(--ink)}
+.lp-n text.s{font-size:11px;font-weight:400;fill:var(--muted)}
+.lp-p text{font-size:12px}
+.lp-n.on rect{fill:color-mix(in srgb, var(--pc) 22%, var(--surface));stroke:var(--pc);stroke-width:2.5}
+.lp-st{margin:0 0 12px;font-size:15px;line-height:1.5;min-height:92px}
+.lp-ctx{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.lp-h{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.lp-stack{display:flex;flex-direction:column;gap:4px}
+.lp-b{background:color-mix(in srgb, var(--pc) 14%, var(--surface));border-left:3px solid color-mix(in srgb, var(--pc) 50%, var(--surface));border-radius:4px;padding:3px 8px;font-size:12.5px}
+.lp-b.nw{background:color-mix(in srgb, var(--pc) 30%, var(--surface));border-left-color:var(--pc)}
+.lp-tok{margin:8px 0 0;font-size:13px;color:var(--muted)}.lp-tok b{color:var(--ink);font-variant-numeric:tabular-nums}
+.lp-k{font-size:13px;color:var(--muted);align-self:center;margin-left:6px}
+@media (max-width:640px){.lp{grid-template-columns:1fr}.lp-d{max-width:300px;margin:0 auto;width:100%}.lp-st{min-height:0}}
 .kc .src{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5}
 .kc .tip{position:absolute;z-index:5;max-width:300px;background:var(--ink);color:var(--surface);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .kc .tip[hidden]{display:none}
@@ -1753,6 +1799,97 @@ function quizzes(pr, slug){
     }
     draw();
   });
+}
+
+/* Cap. 5: maqueta de asistente con botones que se explican */
+var ICO = {
+  plus: '<path d="M8 3v10M3 8h10"/>', globe: '<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c2 2 2 9 0 11M8 2.5c-2 2-2 9 0 11"/>',
+  plug: '<path d="M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3"/>', spark: '<path d="M8 2l1.4 4.6L14 8l-4.6 1.4L8 14l-1.4-4.6L2 8l4.6-1.4z"/>',
+  bulb: '<path d="M5.5 10.5a4 4 0 1 1 5 0V12h-5zM6 14h4"/>', down: '<path d="M4 6l4 4 4-4"/>', book: '<path d="M3 3h4.5a1.5 1.5 0 0 1 1.5 1.5V13a1 1 0 0 0-1-1H3zM13 3H9.5"/><path d="M13 3v9h-4"/>',
+  mem: '<rect x="3" y="4" width="10" height="8" rx="1.5"/><path d="M5.5 7h5M5.5 9.5h3"/>', bot: '<rect x="3.5" y="5" width="9" height="7" rx="2"/><path d="M8 2.5V5M6 8.5h.01M10 8.5h.01"/>', up: '<path d="M8 13V3M4 7l4-4 4 4"/>'
+};
+function ico(k){ return '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>'; }
+function buildAssistant(body, T){
+  var C = [
+    {k: "mdl", re: /modelo/i, lab: "Modelo: Avanzado", icon: "down", where: "top", piece: ["mod"]},
+    {k: "raz", re: /razonamiento|pensamiento/i, lab: "Pensar", icon: "bulb", where: "comp", piece: ["mod"]},
+    {k: "doc", re: /documentos/i, lab: "", icon: "plus", where: "comp", piece: ["ctx"], aria: "Adjuntar o conectar documentos"},
+    {k: "web", re: /b[uú]squeda web/i, lab: "Buscar", icon: "globe", where: "comp", piece: ["her"]},
+    {k: "con", re: /conectores/i, lab: "Conectores", icon: "plug", where: "comp", piece: ["her", "per"]},
+    {k: "skl", re: /skills/i, lab: "Skills", icon: "spark", where: "comp", piece: ["ctx", "her"]},
+    {k: "age", re: /modo agente/i, lab: "Agente", icon: "bot", where: "comp", piece: ["mod", "ctx", "her", "per"]},
+    {k: "ins", re: /instrucciones/i, lab: "Proyecto: Contratos", icon: "book", where: "top", piece: ["ctx"]},
+    {k: "mem", re: /memoria/i, lab: "Memoria", icon: "mem", where: "top", piece: ["ctx"]}
+  ];
+  var rows = T.rows; C.forEach(function(c){ c.row = rows.filter(function(r){ return c.re.test(r[0].t); })[0]; });
+  C = C.filter(function(c){ return c.row; });
+  var P = {mod: "Modelo", ctx: "Contexto", her: "Herramientas", per: "Permisos"};
+  var btn = function(c){ return '<button type="button" class="ab ab-' + c.k + '" data-c="' + c.k + '" aria-pressed="false" title="' + esc(c.aria || c.lab) + '" aria-label="' + esc(c.aria || c.lab) + '">' + (c.k === "mdl" ? esc(c.lab) + ico(c.icon) : ico(c.icon) + (c.lab ? '<span>' + esc(c.lab) + '</span>' : '')) + '</button>'; };
+  body.innerHTML = '<div class="asst"><div class="as-top">' + C.filter(function(c){ return c.k === "mdl"; }).map(btn).join("") + '<span class="as-sp"></span>' + C.filter(function(c){ return c.where === "top" && c.k !== "mdl"; }).map(btn).join("") + '</div>' +
+    '<div class="as-chat"><p class="as-u">Resume los riesgos del contrato que te adjunto</p><p class="as-a" aria-hidden="true"><i></i><i></i><i class="s"></i></p></div>' +
+    '<div class="as-comp"><p class="as-ph">Escribe tu pregunta…</p><div class="as-row">' + C.filter(function(c){ return c.where === "comp" && c.k !== "mdl"; }).map(btn).join("") +
+    '<span class="as-sp"></span><span class="as-send" aria-hidden="true">' + ico("up") + '</span></div></div></div>' +
+    '<p class="as-hint">Pulsa cualquier botón del asistente para ver qué activa por dentro.</p>' +
+    '<div class="as-pieces" aria-hidden="true">' + Object.keys(P).map(function(k){ return '<span data-p="' + k + '">' + P[k] + '</span>'; }).join("") + '</div>' +
+    '<div class="as-info" aria-live="polite"></div>';
+  var info = body.querySelector(".as-info");
+  var hd = T.head || [];
+  function show(k){
+    var c = C.filter(function(x){ return x.k === k; })[0]; if (!c) return;
+    body.querySelectorAll(".ab").forEach(function(b){ var on = b.getAttribute("data-c") === k; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    body.querySelectorAll(".as-pieces span").forEach(function(sp){ sp.classList.toggle("on", c.piece.indexOf(sp.getAttribute("data-p")) >= 0); });
+    var r = c.row, cell = function(i){ return r[i] ? r[i].h : ""; };
+    info.innerHTML = '<p class="as-t">' + r[0].h + '</p><dl>' +
+      '<div><dt>Qué activa por dentro</dt><dd>' + cell(1) + '</dd></div>' +
+      '<div class="g"><dt>Qué ganas</dt><dd>' + cell(3) + '</dd></div>' +
+      '<div class="p"><dt>Qué pagas</dt><dd>' + cell(4) + '</dd></div></dl>' +
+      (r[2] && r[2].t ? '<p class="as-w">Dónde se explica: ' + cell(2) + '</p>' : '');
+    if (typeof linkify === "function") linkify(info);
+  }
+  body.querySelectorAll(".ab").forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-c")); }); });
+  show(C[0].k === "mdl" ? "mdl" : C[0].k);
+}
+
+/* Cap. 5: el bucle del agente, vuelta a vuelta */
+function buildLoop(body){
+  var S = [
+    {n: "obj", t: "Pides: «Reserva la sala más barata que esté libre el lunes por la tarde». El arnés envía al modelo sus instrucciones, la lista de herramientas que puede usar y tu petición.", add: [["Instrucciones", 1200], ["Herramientas disponibles", 800], ["Tu petición", 40]]},
+    {n: "mod", t: "El modelo no puede mirar ningún calendario: responde con una petición escrita, «usar buscar_salas con lunes, de 15 a 19 h».", add: [["Petición de herramienta", 60]]},
+    {n: "arn", t: "El arnés comprueba los permisos. Buscar solo lee datos, así que está permitido sin preguntarte."},
+    {n: "her", t: "La herramienta consulta el sistema de reservas y devuelve tres salas libres con su precio. El arnés añade ese resultado al contexto.", add: [["Resultado: tres salas", 900]]},
+    {n: "mod", t: "Segunda vuelta: el modelo vuelve a leerlo todo, ahora con el resultado, y pide «usar reservar_sala con la sala B», la más barata.", add: [["Petición de herramienta", 60]]},
+    {n: "per", t: "Reservar cuesta dinero y no se deshace sola, así que el arnés para y te pide confirmación. Sin tu sí, la acción no se ejecuta."},
+    {n: "her", t: "Confirmas. La herramienta hace la reserva y devuelve el justificante, que también entra en el contexto.", add: [["Resultado: reserva hecha", 300]]},
+    {n: "fin", t: "Tercera vuelta: el modelo ve que el objetivo está cumplido y, en lugar de pedir otra herramienta, escribe la respuesta final."}
+  ];
+  var N = {mod: [160, 46, "Modelo", "decide"], arn: [274, 140, "Arnés", "comprueba"], her: [160, 234, "Herramientas", "ejecutan"], ctx: [46, 140, "Contexto", "acumula"]};
+  var svg = '<svg viewBox="-16 0 352 300" class="lp-svg" role="img" aria-label="El bucle del agente: el modelo decide, el arnés comprueba, las herramientas ejecutan y el resultado vuelve al contexto"><defs><marker id="lpa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" class="lp-mk"/></marker></defs>' +
+    '<path d="M204.1 57.0 A94 94 0 0 1 245.9 101.8" class="lp-ar" marker-end="url(#lpa)"/><path d="M241.4 187.0 A94 94 0 0 1 217.9 214.1" class="lp-ar" marker-end="url(#lpa)"/><path d="M115.9 223.0 A94 94 0 0 1 77.0 184.1" class="lp-ar" marker-end="url(#lpa)"/><path d="M78.6 93.0 A94 94 0 0 1 104.7 64.0" class="lp-ar" marker-end="url(#lpa)"/>' +
+    Object.keys(N).map(function(k){ var v = N[k]; return '<g class="lp-n" data-n="' + k + '"><rect x="' + (v[0] - 52) + '" y="' + (v[1] - 21) + '" width="104" height="42" rx="10"/><text x="' + v[0] + '" y="' + (v[1] - 2) + '">' + v[2] + '</text><text class="s" x="' + v[0] + '" y="' + (v[1] + 13) + '">' + v[3] + '</text></g>'; }).join("") +
+    '<g class="lp-n lp-p" data-n="per"><rect x="232" y="252" width="84" height="34" rx="17"/><text x="274" y="273">Tú apruebas</text></g><path d="M274 161 V252" class="lp-dash"/>' +
+    '<g class="lp-n lp-p" data-n="obj"><rect x="4" y="252" width="84" height="34" rx="17"/><text x="46" y="273">Tu petición</text></g><path d="M46 252 V161" class="lp-dash"/>' +
+    '<g class="lp-n lp-p" data-n="fin"><rect x="196" y="2" width="96" height="28" rx="14"/><text x="244" y="20">Respuesta</text></g></svg>';
+  body.innerHTML = '<div class="lp"><div class="lp-d">' + svg + '</div><div class="lp-r"><p class="lp-st" aria-live="polite"></p><div class="lp-ctx"><p class="lp-h">Lo que lee el modelo en cada vuelta</p><div class="lp-stack"></div><p class="lp-tok"></p></div></div></div>' +
+    '<div class="pnav"><button class="btn ghost" type="button" data-prev>Anterior</button><button class="btn" type="button" data-next>Siguiente</button><span class="lp-k"></span></div>';
+  var i = 0, st = body.querySelector(".lp-st"), stack = body.querySelector(".lp-stack"), tok = body.querySelector(".lp-tok"), kk = body.querySelector(".lp-k");
+  function draw(){
+    var s = S[i], items = [], reads = [], cur = 0;
+    S.slice(0, i + 1).forEach(function(x, j){ (x.add || []).forEach(function(a){ items.push({l: a[0], v: a[1], nw: j === i}); cur += a[1]; }); if (x.n === "mod" || x.n === "obj" && j === 0) {} });
+    // tokens leídos: cada vez que el modelo decide (pasos 1, 4 y 7) lee todo el contexto acumulado
+    var tot = 0, rounds = 0, acc = 0;
+    S.slice(0, i + 1).forEach(function(x, j){ (x.add || []).forEach(function(a){ acc += a[1]; }); if (x.n === "mod" || x.n === "fin") { rounds++; tot += acc - (x.add ? x.add.reduce(function(p, a){ return p + a[1]; }, 0) : 0); } });
+    var max = 3400;
+    stack.innerHTML = items.map(function(it){ return '<div class="lp-b' + (it.nw ? " nw" : "") + '" style="flex-basis:' + Math.max(4, it.v / max * 100).toFixed(1) + '%"><span>' + esc(it.l) + ' · ' + it.v.toLocaleString("es-ES") + '</span></div>'; }).join("");
+    tok.innerHTML = 'Contexto actual: <b>' + cur.toLocaleString("es-ES") + ' tokens</b>' + (rounds ? ' · Leídos por el modelo hasta ahora, sumando todas las vueltas: <b>' + tot.toLocaleString("es-ES") + '</b>' : '');
+    st.textContent = s.t;
+    body.querySelectorAll(".lp-n").forEach(function(g){ var n = g.getAttribute("data-n"); g.classList.toggle("on", n === s.n || (s.add && n === "ctx" && s.n !== "obj")); });
+    kk.textContent = "Paso " + (i + 1) + " de " + S.length;
+    body.querySelector("[data-prev]").disabled = i === 0; body.querySelector("[data-next]").disabled = i === S.length - 1;
+  }
+  body.querySelector("[data-prev]").addEventListener("click", function(){ if (i > 0) { i--; draw(); } });
+  body.querySelector("[data-next]").addEventListener("click", function(){ if (i < S.length - 1) { i++; draw(); } });
+  body.addEventListener("keydown", function(e){ if (e.key === "ArrowRight" && i < S.length - 1) { i++; draw(); } if (e.key === "ArrowLeft" && i > 0) { i--; draw(); } });
+  draw();
 }
 
 /* Cap. 1: cronología por eras */
@@ -2690,9 +2827,10 @@ function explorables(pr, slug){
   if (slug === "cap-5") {
     s = secOf(pr, "De chatbot a agente: un espectro"); T = tableIn(s);
     if (T && T.rows.length >= 3) makeViz(s.end, {title: "¿Cuánta autonomía necesita?", look: "lo que cambia de un nivel a otro es quién decide los pasos. Más autonomía es más flexible, pero también más cara y menos predecible.", build: function(b, f){ buildSpectrum(b, f, T); }});
+    makeViz(endOf(pr, "Cómo funciona el bucle"), {kicker: "Esquema", title: "Qué pasa por debajo de un agente, vuelta a vuelta", look: "el modelo solo decide; el arnés comprueba y ejecuta, y cada resultado se suma a lo que el modelo tiene que volver a leer en la vuelta siguiente. Las cifras de tokens son ilustrativas. Avanza con los botones o con las flechas ← → del teclado.", build: buildLoop});
     makeViz(endOf(pr, "Orquestación, herramientas y memoria"), {kicker: "Esquema", title: "Quién hace qué cuando preguntas por un pedido", look: "el modelo solo escribe texto; la orquestación es quien llama a las herramientas y a la memoria. Avanza paso a paso con los botones o con las flechas ← → del teclado.", build: buildOrch});
     s = secOf(pr, "Qué cambia cada opción de tu asistente"); var T3 = tableIn(s);
-    if (T3) { var a3 = T3.el; while (a3.parentNode && a3.parentNode !== s.h.parentNode) a3 = a3.parentNode; makeViz(a3, {kicker: "Herramienta", title: "Configura tu asistente y mira qué se activa", look: "cada opción enciende una pieza del sistema que explican los capítulos 2 a 5. Las barras son cualitativas: comparan configuraciones entre sí, no miden un caso real.", build: buildConfig}); }
+    if (T3) { var a3 = T3.el; while (a3.parentNode && a3.parentNode !== s.h.parentNode) a3 = a3.parentNode; makeViz(a3, {kicker: "Herramienta", title: "Un asistente por dentro: qué hace cada botón", look: "cada botón activa una pieza del sistema: el modelo, el contexto que lee, las herramientas que puede usar o los permisos que le das. La interfaz es genérica: los asistentes reales colocan estos controles de formas distintas.", build: function(b){ buildAssistant(b, T3); }}, "replace"); }
     s = secOf(pr, "Prompting, RAG, fine-tuning y agentes: cuándo usar cada uno"); var T2 = tableIn(s);
     if (T2) makeViz(s.end, {kicker: "Herramienta", title: "¿Qué técnica necesito?", look: "se empieza siempre por el prompting y se sube de escalón solo si queda una brecha clara.", build: function(b, f){ buildTech(b, f, T2); }});
   }

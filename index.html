@@ -1055,6 +1055,7 @@ function enhance(root){
     var box = document.createElement("div"); box.className = "callout " + kind;
     box.innerHTML = '<span class="tag">' + label + '</span>';
     p.parentNode.insertBefore(box, p); box.appendChild(p);
+    if (kind === "tecnico" && /^Técnico en 5 minutos\.?$/.test(t)) { var nt = s.nextSibling; p.removeChild(s); if (nt && nt.nodeType === 3) nt.nodeValue = nt.nodeValue.replace(/^\s+/, ""); }
     if (kind === "marco") {
       var nx = box.nextElementSibling, steps = 0;
       while (nx && steps < 2 && /^(DIV|OL|UL|P)$/.test(nx.nodeName) && !(nx.nodeName === "P" && nx.querySelector("strong:first-child")) && !isBridgeP(nx) && !nx.classList.contains("callout")) {
@@ -1705,7 +1706,7 @@ function segment4b(pr){
         var d = document.createElement("details"); d.className = "sub"; if (first) d.open = true; first = false;
         var sm = document.createElement("summary"); d.appendChild(sm);
         var nx = el.nextElementSibling; el.parentNode.insertBefore(d, el); sm.appendChild(el);
-        while (nx && nx.nodeName !== "H3" && nx.nodeName !== "H2") { var cur = nx; nx = nx.nextElementSibling; d.appendChild(cur); }
+        while (nx && nx.nodeName !== "H3" && nx.nodeName !== "H2" && !(nx.classList && nx.classList.contains("tecnico"))) { var cur = nx; nx = nx.nextElementSibling; d.appendChild(cur); }
         el = nx;
       } else el = el.nextElementSibling;
     }

@@ -811,6 +811,20 @@ section.block > h2{font-size:26px}
 .kc .ax .tk span{position:absolute;transform:translateX(-50%)}
 .kc .ax .tk span:first-child{transform:none}
 .kc .rfl{font-size:12px;color:var(--muted);margin:8px 0 0}
+.kc .circ{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:22px;align-items:center}
+.kc .circ .cvz svg{width:100%;height:auto;display:block}
+.kc .circ .cring circle{fill:var(--pc);stroke:var(--pc);stroke-opacity:.45;stroke-width:1;transition:stroke-opacity .15s,stroke-width .15s}
+.kc .circ .cring text{text-anchor:middle;font-family:var(--body);font-size:12.5px;font-weight:600;fill:var(--ink)}
+.kc .circ .cring.on circle{stroke-opacity:1;stroke-width:2.5}
+.kc .cl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.kc .cl li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;padding:7px 8px;border-radius:8px;outline:none;margin:0}
+.kc .cl li.on,.kc .cl li:focus-visible{background:var(--paper)}
+.kc .cl li:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.kc .cl .sw{width:14px;height:14px;border-radius:50%;margin-top:4px;background:var(--pc);opacity:calc(var(--o) * 1.6 + .1);border:1px solid var(--pc)}
+.kc .cl b{display:block;font-size:15px;line-height:1.35;color:var(--ink)}
+.kc .cl p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.kc .cl p.ej{color:var(--muted);font-size:13px}
+@media (max-width:640px){.kc .circ{grid-template-columns:1fr}.kc .circ .cvz{max-width:300px;margin:0 auto;width:100%}}
 .kc .src{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5}
 .kc .tip{position:absolute;z-index:5;max-width:300px;background:var(--ink);color:var(--surface);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .kc .tip[hidden]{display:none}
@@ -1291,6 +1305,24 @@ function dgFig(title, sub, body, src){ return '<figure class="kc dg"><figcaption
 function dgNo(slug, why){ if (window.console) console.warn("Esquema oculto en " + slug + ": " + why); return null; }
 function cap1st(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 var DIAGRAMS = {
+  "cap-1": function(pr){
+    var t = dgTable(pr, "Círculo", "Qué es"); if (!t) return dgNo("cap-1", "no está la tabla de círculos");
+    var rows = dgRows(t); if (rows.length < 3 || rows.length > 6) return dgNo("cap-1", "cambió el número de círculos");
+    var n = rows.length, W = 320, B = 312, R0 = 152, step = (R0 - 44) / (n - 1), op = [0.07, 0.12, 0.18, 0.26, 0.36, 0.46];
+    var short = function(x){ return /^modelo de lenguaje grande/i.test(x) ? "LLM" : x.replace(/\s*\(.*\)/, ""); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + (B + 4) + '" role="img" aria-label="Círculos concéntricos: ' + esc(rows.map(function(r){ return short(r[0]); }).join(" ⊃ ")) + '">';
+    rows.forEach(function(r, i){
+      var rad = R0 - i * step, cy = B - rad, last = i === n - 1;
+      svg += '<g class="cring" data-k="' + i + '"><circle cx="' + W / 2 + '" cy="' + cy.toFixed(1) + '" r="' + rad.toFixed(1) + '" style="fill-opacity:' + op[i + (6 - n)] + '"/>' +
+        '<text x="' + W / 2 + '" y="' + (last ? cy + 5 : B - 2 * rad + 18).toFixed(1) + '">' + esc(short(r[0])) + '</text></g>';
+    });
+    svg += '</svg>';
+    var list = '<ol class="cl">' + rows.map(function(r, i){
+      return '<li data-k="' + i + '" tabindex="0"><span class="sw" style="--o:' + op[i + (6 - n)] + '" aria-hidden="true"></span><div><b>' + esc(r[0]) + '</b><p>' + esc(r[1]) + '</p>' + (r[2] ? '<p class="ej">Ejemplo: ' + esc(r[2]) + '</p>' : '') + '</div></li>';
+    }).join("") + '</ol>';
+    var body = '<div class="circ">' + '<div class="cvz">' + svg + '</div>' + list + '</div>';
+    return {replace: t, html: dgFig("Cada círculo está dentro del anterior", "De lo más general a lo más concreto: toda IA generativa es aprendizaje profundo, pero no al revés", body, "Fuente: tabla de círculos de este capítulo.")};
+  },
   "cap-3": function(pr){
     var txt = pr.textContent.replace(/\s+/g, " ");
     if (txt.indexOf("el modelo del portátil es de pesos abiertos, pequeño, estándar y de texto") < 0 || txt.indexOf("es cerrado, de frontera, de razonamiento y multimodal") < 0) return dgNo("cap-3", "cambió la frase de ejemplo");
@@ -1337,7 +1369,13 @@ var DIAGRAMS = {
   }
 };
 function diagrams(pr, slug){
-  var f = DIAGRAMS[slug]; if (!f) return; var r = f(pr); if (!r || !r.after) return;
+  var f = DIAGRAMS[slug]; if (!f) return; var r = f(pr); if (!r) return;
+  if (r.replace) { var w = r.replace.closest(".table-wrap") || r.replace, hint = w.nextElementSibling && w.nextElementSibling.classList.contains("scroll-hint") ? w.nextElementSibling : null;
+    var nd = el(r.html).firstChild; w.parentNode.insertBefore(nd, w); w.parentNode.removeChild(w); if (hint) hint.parentNode.removeChild(hint);
+    nd.querySelectorAll("[data-k]").forEach(function(x){ var k = x.getAttribute("data-k"), on = function(v){ nd.querySelectorAll('[data-k="' + k + '"]').forEach(function(y){ y.classList.toggle("on", v); }); };
+      x.addEventListener("mouseenter", function(){ on(true); }); x.addEventListener("mouseleave", function(){ on(false); }); x.addEventListener("focus", function(){ on(true); }); x.addEventListener("blur", function(){ on(false); }); });
+    return; }
+  if (!r.after) return;
   var node = el(r.html).firstChild; r.after.parentNode.insertBefore(node, r.after.nextSibling);
 }
 function chapter(c, focus){

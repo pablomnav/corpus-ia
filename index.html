@@ -891,6 +891,20 @@ section.block > h2{font-size:26px}
 .lp-tok{margin:8px 0 0;font-size:13px;color:var(--muted)}.lp-tok b{color:var(--ink);font-variant-numeric:tabular-nums}
 .lp-k{font-size:13px;color:var(--muted);align-self:center;margin-left:6px}
 @media (max-width:640px){.lp{grid-template-columns:1fr}.lp-d{max-width:300px;margin:0 auto;width:100%}.lp-st{min-height:0}}
+.pa-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.pa-tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:18px;padding:6px 16px;cursor:pointer;min-height:36px}
+.pa-tabs button.sel{background:var(--pc);border-color:var(--pc);color:var(--surface)}
+.pa-scale{position:relative;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:2px 0 14px;padding-top:12px;--x:0%}
+.pa-scale::before{content:"";position:absolute;left:0;right:0;top:3px;height:4px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb, var(--pc) 25%, var(--surface)),var(--pc))}
+.pa-scale::after{content:"";position:absolute;top:-2px;left:var(--x);width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--surface);border:3px solid var(--ink);transition:left .25s}
+.pa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.pa-card{border:1px solid var(--line);border-top:4px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.pa-card.u{border-top-color:var(--warm)}.pa-card.m{border-top-color:color-mix(in srgb, var(--pc) 45%, var(--warm))}.pa-card.p{border-top-color:var(--pc)}
+.pa-l{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pa-w{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink)}
+.pa-v{margin:0;font-size:14px;line-height:1.45}
+.pa-leg{font-size:12px;color:var(--muted);margin:10px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pa-leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px}.pa-leg i.u{background:var(--warm)}.pa-leg i.m{background:color-mix(in srgb, var(--pc) 45%, var(--warm))}.pa-leg i.p{background:var(--pc)}
 .kc .src{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5}
 .kc .tip{position:absolute;z-index:5;max-width:300px;background:var(--ink);color:var(--surface);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .kc .tip[hidden]{display:none}
@@ -1892,6 +1906,27 @@ function buildLoop(body){
   draw();
 }
 
+/* Cap. 5: tres agentes personales, quién pone cada pieza */
+function buildPersonal(body, T){
+  var head = T.head, prods = head.slice(1);
+  var who = function(pi, label){ var l = norm(label);
+    if (pi === 0) return /canal/.test(l) ? ["Tu mensajería", "u"] : /trabajo/.test(l) ? null : ["Tú", "u"];
+    if (pi === 1) return /trabajo/.test(l) ? null : /donde vive|dónde vive/.test(l) ? ["Anthropic y tú", "m"] : /acceso/.test(l) ? ["Tú activas, Anthropic pone", "m"] : ["Anthropic", "p"];
+    return /trabajo/.test(l) ? null : /canal/.test(l) ? ["Meta", "p"] : /acceso/.test(l) ? ["Tú concedes, Meta pone", "m"] : ["Meta", "p"]; };
+  body.innerHTML = '<div class="pa-tabs" role="tablist">' + prods.map(function(p, i){ return '<button type="button" role="tab" data-i="' + i + '" aria-selected="false">' + esc(p) + '</button>'; }).join("") + '</div>' +
+    '<div class="pa-scale" aria-hidden="true"><span>Más control para ti</span><span>Más confianza en el proveedor</span></div><div class="pa-grid"></div>' +
+    '<p class="pa-leg" aria-hidden="true"><i class="u"></i>Lo pones tú <i class="m"></i>Compartido <i class="p"></i>Lo pone el proveedor</p>';
+  var grid = body.querySelector(".pa-grid");
+  function show(i){
+    body.querySelectorAll(".pa-tabs button").forEach(function(b){ var on = +b.getAttribute("data-i") === i; b.setAttribute("aria-selected", on ? "true" : "false"); b.classList.toggle("sel", on); });
+    body.querySelector(".pa-scale").style.setProperty("--x", (i / Math.max(1, prods.length - 1) * 100) + "%");
+    grid.innerHTML = T.rows.map(function(r){ var w = who(i, r[0].t), cell = r[i + 1];
+      return '<div class="pa-card ' + (w ? w[1] : "e") + '"><p class="pa-l">' + r[0].h + (w ? '<span class="pa-w">' + esc(w[0]) + '</span>' : '') + '</p><p class="pa-v">' + (cell ? cell.h : "") + '</p></div>'; }).join("");
+  }
+  body.querySelectorAll(".pa-tabs button").forEach(function(b){ b.addEventListener("click", function(){ show(+b.getAttribute("data-i")); }); });
+  show(0);
+}
+
 /* Cap. 1: cronología por eras */
 function hitosViz(pr){
   var h2 = pr.querySelector('h2#hitos'); if (!h2) return;
@@ -2832,6 +2867,8 @@ function explorables(pr, slug){
     makeViz(endOf(pr, "Darle manos: orquestación, herramientas y memoria"), {kicker: "Esquema", title: "Quién hace qué cuando preguntas por un pedido", look: "el modelo solo escribe texto; la orquestación es quien llama a las herramientas y a la memoria. Avanza paso a paso con los botones o con las flechas ← → del teclado.", build: buildOrch});
     s = secOf(pr, "Qué cambia cada opción de tu asistente"); var T3 = tableIn(s);
     if (T3) { var a3 = T3.el; while (a3.parentNode && a3.parentNode !== s.h.parentNode) a3 = a3.parentNode; makeViz(a3, {kicker: "Herramienta", title: "Un asistente por dentro: qué hace cada botón", look: "cada botón activa una pieza del sistema: el modelo, el contexto que lee, las herramientas que puede usar o los permisos que le das. La interfaz es genérica: los asistentes reales colocan estos controles de formas distintas.", build: function(b){ buildAssistant(b, T3); }}, "replace"); }
+    s = secOf(pr, "Un agente personal, por dentro"); var T4 = tableIn(s);
+    if (T4 && T4.head.length >= 3) { var a4 = T4.el; while (a4.parentNode && a4.parentNode !== s.h.parentNode) a4 = a4.parentNode; makeViz(a4, {kicker: "Comparador", title: "Tres agentes personales: quién pone cada pieza", look: "la arquitectura es la misma; cambia quién aporta cada pieza. Cuanto más pone el proveedor, menos trabajo tienes y más datos le confías.", build: function(b){ buildPersonal(b, T4); }}, "replace"); }
     s = secOf(pr, "Adaptar el modelo: instrucciones, documentos o reentrenamiento"); var T2 = tableIn(s);
     if (T2) makeViz(s.end, {kicker: "Herramienta", title: "¿Qué técnica necesito?", look: "se empieza siempre por el prompting y se sube de escalón solo si queda una brecha clara.", build: function(b, f){ buildTech(b, f, T2); }});
   }

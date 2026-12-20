@@ -1,4 +1,4 @@
-# Lo que debes saber sobre IA, sin mitos
+# Lo que debes saber sobre IA
 
 Lector web de un libro de divulgación sobre inteligencia artificial y GenAI, con su glosario, sus tesis de mercado y una newsletter semanal.
 

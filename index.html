@@ -732,7 +732,8 @@ th{background:var(--paper)}
 .cover .bands{position:absolute;left:0;right:0;top:0;height:6px;display:grid;grid-template-columns:repeat(5,1fr)}
 .cover .bands i:nth-child(1){background:var(--p1)}.cover .bands i:nth-child(2){background:var(--p2)}.cover .bands i:nth-child(3){background:var(--p3)}.cover .bands i:nth-child(4){background:var(--p4)}.cover .bands i:nth-child(5){background:var(--p5)}
 .cover h1{font-size:clamp(40px,6vw,68px);letter-spacing:-.02em;margin:10px 0 18px;line-height:1.02}
-.cover p.intro{font-size:18px;line-height:1.65;color:var(--muted);max-width:40em;margin:0 0 26px}
+.cover p.intro{font-size:18px;line-height:1.65;color:var(--muted);max-width:40em;margin:0 0 14px}
+.cover p.intro + .cta{margin-top:12px}
 .cover .cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .cover .cta .btn{font-size:15px;padding:10px 18px;min-height:44px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center}
 .cover .facts{margin:22px 0 0;font-size:13px;color:var(--muted);display:flex;gap:6px 18px;flex-wrap:wrap}
@@ -1180,7 +1181,7 @@ function home(){
   var nT = GL.length;
   var rv = HOME.review || {};
   var nl0 = ((REF.newsletters && REF.newsletters.items) || [])[0];
-  var h = '<div class="hero cover"><div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="eyebrow">Manual vivo · revisado cada mes, con newsletter semanal</div><h1>Lo que debes saber sobre IA</h1><p class="intro">' + (HOME.intro || "") + '</p>' +
+  var h = '<div class="hero cover"><div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="eyebrow">Manual vivo · revisado cada mes, con newsletter semanal</div><h1>Lo que debes saber sobre IA</h1>' + (HOME.intro || "").split("\n\n").map(function(t){ return '<p class="intro">' + t + '</p>'; }).join("") + '' +
     '<div class="cta"><a class="btn" href="#' + (CH[0] ? CH[0].slug : "inicio") + '">Empezar a leer</a>' + (nl0 ? '<a class="btn ghost" href="#' + (nl0.code ? "nl-" + nl0.code.toLowerCase() : "newsletters") + '">Última newsletter</a>' : '') + '</div>' +
     '<p class="facts"><span><b>' + CH.length + '</b> capítulos</span><span><b>' + nT + '</b> términos en el glosario</span>' + (rv.last ? '<span>Última revisión: ' + esc(rv.last) + '</span>' : '') + '</p></div>';
   var last = store.get("corpus-last", null), lc = last && bySlug[last], lp = lc && PROG[last];

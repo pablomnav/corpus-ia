@@ -145,6 +145,7 @@ def fix_refs(md):
 
 def render(md):
     md = re.sub(r"&#91;embedded content(?::[^\n\]]*)?\\\]", '\n\n<div class="visual" data-visual="capas"></div>\n\n', md)
+    md = re.sub(r"^[*_]*Diagram: Nueve capas[^\n]*$", '\n<div class="visual" data-visual="capas"></div>\n', md, flags=re.M)
     md = re.sub(r"<script.*?" + CLOSE, "", md, flags=re.S | re.I)
     conv = markdown.Markdown(extensions=["tables", "sane_lists", "toc", "fenced_code"],
                              extension_configs={"toc": {"slugify": slugify_unicode}})

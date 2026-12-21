@@ -999,7 +999,7 @@ section.block > h2{font-size:26px}
   <main id="main" tabindex="-1"><div class="wrap" id="view"><p>Cargando el libro…</p></div></main>
 </div>
 
-<script src="corpus.js"></script>
+<script>document.write('<script src="corpus.js?v=' + Math.floor(Date.now() / 300000) + '"><\/script>');</script>
 <script>
 (function(){
 "use strict";
@@ -1563,7 +1563,7 @@ function newsletters(){
 function loadNL(code, cb){
   window.NL = window.NL || {};
   if (window.NL[code]) return cb(window.NL[code]);
-  var s = document.createElement("script"); s.src = "newsletters/" + code + ".js";
+  var s = document.createElement("script"); s.src = "newsletters/" + code + ".js?v=" + Math.floor(Date.now() / 300000);
   s.onload = function(){ cb(window.NL[code] || null); }; s.onerror = function(){ cb(null); };
   document.head.appendChild(s);
 }

@@ -1161,8 +1161,8 @@ function enhance(root){
     }
     tb.querySelectorAll("td").forEach(function(td){
       var t = td.textContent.trim();
-      if (t === "●") { td.innerHTML = '<span class="dot full" role="img" aria-label="Actividad principal"></span>'; td.className = "dotcell"; }
-      else if (t === "◐") { td.innerHTML = '<span class="dot half" role="img" aria-label="Presencia secundaria"></span>'; td.className = "dotcell"; }
+      if (t === "●") { td.innerHTML = '<span class="dot full" role="img" aria-label="Presencia importante"></span>'; td.className = "dotcell"; }
+      else if (t === "◐") { td.innerHTML = '<span class="dot half" role="img" aria-label="Presencia menos relevante"></span>'; td.className = "dotcell"; }
       else if (t === "" && tb.querySelector("td .dot, td:not(:first-child)") && /●|◐/.test(tb.textContent)) td.className = "dotcell";
     });
     var w = document.createElement("div"); w.className = "table-wrap"; tb.parentNode.insertBefore(w, tb); w.appendChild(tb);
@@ -2707,7 +2707,7 @@ function buildHeat(body, fig, T){
   var cols = T.head.slice(1), R = T.rows.map(function(r){ return {name: r[0].t, v: r.slice(1).map(function(c){ return c.c.querySelector(".dot.full") || c.t === "●" ? 2 : c.c.querySelector(".dot.half") || c.t === "◐" ? 1 : 0; })}; });
   R.forEach(function(r){ r.n = r.v.filter(Boolean).length; r.f = r.v.filter(function(x){ return x === 2; }).length; });
   var sel = null, sorted = false;
-  body.innerHTML = '<p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Pulsa una empresa o una capa para resaltarla. La última columna cuenta en cuántas capas está cada empresa.</p><div class="pnav" style="margin:0 0 8px"><button class="btn ghost" type="button" aria-pressed="false" data-sort>Ordenar por integración</button></div><div class="heat"></div><p class="say" aria-live="polite"></p><p class="note"><span class="hk h2"></span> actividad principal · <span class="hk h1"></span> presencia secundaria. Capas: ' + esc(T.head.slice(1).join(" · ")) + '. Situación aproximada a octubre de 2026.</p>';
+  body.innerHTML = '<p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Pulsa una empresa o una capa para resaltarla. La última columna cuenta en cuántas capas está cada empresa.</p><div class="pnav" style="margin:0 0 8px"><button class="btn ghost" type="button" aria-pressed="false" data-sort>Ordenar por integración</button></div><div class="heat"></div><p class="say" aria-live="polite"></p><p class="note"><span class="hk h2"></span> presencia importante · <span class="hk h1"></span> presencia menos relevante. Capas: ' + esc(T.head.slice(1).join(" · ")) + '. Situación aproximada a diciembre de 2026.</p>';
   function draw(){
     var rows = sorted ? R.slice().sort(function(a, b){ return b.n - a.n || b.f - a.f; }) : R;
     var h = '<table><thead><tr><th scope="col">Empresa</th>' + cols.map(function(c, j){ var m = c.match(/^(\d+)\s*(.*)$/); return '<th scope="col"><button type="button" data-c="' + j + '" aria-pressed="' + (sel && sel[0] === "c" && sel[1] === j) + '" title="' + esc(c) + '">' + esc(m ? m[1] : c) + '<span>' + esc(m ? m[2] : "") + '</span></button></th>'; }).join("") + '<th scope="col">Capas</th></tr></thead><tbody>';
@@ -2719,9 +2719,9 @@ function buildHeat(body, fig, T){
     var say = body.querySelector(".say"), lst = function(a){ return a.length ? a.join(", ") : "ninguna"; };
     if (!sel) { var srt = R.slice().sort(function(a, b){ return b.n - a.n || b.f - a.f; }), mx = srt[0].n, tops = srt.filter(function(r){ return r.n === mx; }).map(function(r){ return r.name; });
       var lst = tops.length > 1 ? tops.slice(0, -1).join(", ") + " y " + tops[tops.length - 1] : tops[0];
-      say.innerHTML = "Quien más capas ocupa: <b>" + lst + "</b> (" + mx + (tops.length > 1 ? " cada una" : "") + ")" + (tops.length > 1 ? "; <b>" + srt[0].name + "</b> es la que tiene actividad principal en más de ellas" : "") + ". Esa integración vertical es la clave estratégica del capítulo."; }
-    else if (sel[0] === "r") { var r = R[sel[1]], f = [], s = []; r.v.forEach(function(v, j){ (v === 2 ? f : v ? s : []).push(cols[j].replace(/^\d+\s*/, "")); }); say.innerHTML = "<b>" + esc(r.name) + "</b>: actividad principal en " + f.length + " capas (" + esc(lst(f)) + ")" + (s.length ? " y secundaria en " + s.length + " (" + esc(lst(s)) + ")" : "") + "."; }
-    else { var j = sel[1], f2 = [], s2 = []; R.forEach(function(r){ (r.v[j] === 2 ? f2 : r.v[j] ? s2 : []).push(r.name); }); say.innerHTML = "Capa <b>" + esc(cols[j]) + "</b>: " + f2.length + " empresas con actividad principal (" + esc(lst(f2)) + ")" + (s2.length ? " y " + s2.length + " con presencia secundaria (" + esc(lst(s2)) + ")" : "") + "."; }
+      say.innerHTML = "Quien más capas ocupa: <b>" + lst + "</b> (" + mx + (tops.length > 1 ? " cada una" : "") + ")" + (tops.length > 1 ? "; <b>" + srt[0].name + "</b> es la que tiene presencia importante en más de ellas" : "") + ". Esa integración vertical es la clave estratégica del capítulo."; }
+    else if (sel[0] === "r") { var r = R[sel[1]], f = [], s = []; r.v.forEach(function(v, j){ (v === 2 ? f : v ? s : []).push(cols[j].replace(/^\d+\s*/, "")); }); say.innerHTML = "<b>" + esc(r.name) + "</b>: presencia importante en " + f.length + " capas (" + esc(lst(f)) + ")" + (s.length ? " y menos relevante en " + s.length + " (" + esc(lst(s)) + ")" : "") + "."; }
+    else { var j = sel[1], f2 = [], s2 = []; R.forEach(function(r){ (r.v[j] === 2 ? f2 : r.v[j] ? s2 : []).push(r.name); }); say.innerHTML = "Capa <b>" + esc(cols[j]) + "</b>: " + f2.length + " empresas con presencia importante (" + esc(lst(f2)) + ")" + (s2.length ? " y " + s2.length + " con presencia menos relevante (" + esc(lst(s2)) + ")" : "") + "."; }
   }
   body.querySelector("[data-sort]").addEventListener("click", function(){ sorted = !sorted; this.setAttribute("aria-pressed", sorted); draw(); });
   draw();

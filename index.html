@@ -1052,6 +1052,41 @@ function buildNav(){
   refreshNav();
 }
 
+/* Cap. 6 · diagrama de las nueve capas (el mismo que el doc) */
+function capasSVG(){
+  var x0 = 80, W = 440, H = 44, edge = "var(--muted)", accent = "var(--accent)", ink = "var(--ink)", quiet = "var(--muted)";
+  function ry(i){ return 64 + 52 * i; }
+  var L = [["9","Usuarios","pagan por usar IA"],["8","Dispositivos","venden aparatos con IA"],["7","Aplicaciones","venden productos al usuario"],["6","Agentes y herramientas","hacen tareas por ti"],["5","Plataformas y APIs","venden acceso a modelos"],["4","Modelos fundacionales","venden inteligencia por token"],["3","Nube y centros de datos","alquilan potencia de cálculo"],["2","Chips y memoria","venden hardware de cálculo"],["1","Energía","vende electricidad"]];
+  var T = [["Datos","para entrenar","y licencias"],["Economía y costes","precio por token,","capex y márgenes"],["Regulación","AI Act en la UE,","reglas en EE. UU."],["Seguridad","prompt injection,","fallos y abusos"]];
+  var s = '<svg viewBox="0 0 760 636" role="img" aria-label="Nueve capas: cada una cobra a la de encima" font-size="13" style="width:100%;height:auto;display:block;font-family:var(--body)"><defs><marker id="stack-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + edge + '"/></marker></defs>';
+  s += '<text x="24" y="34" font-size="15" font-weight="600" fill="' + ink + '">Nueve capas: cada una cobra a la de encima</text>';
+  L.forEach(function(l, i){
+    var main = l[0] === "4", y = ry(i);
+    s += '<rect x="' + x0 + '" y="' + y + '" width="' + W + '" height="' + H + '" rx="8" fill="' + (main ? accent : "none") + '" fill-opacity="' + (main ? 0.12 : 1) + '" stroke="' + (main ? accent : edge) + '" stroke-width="' + (main ? 2 : 1.25) + '"/>';
+    s += '<text x="' + (x0 + 16) + '" y="' + (y + 27) + '" font-weight="600" fill="' + ink + '">' + l[0] + '</text>';
+    s += '<text x="' + (x0 + 40) + '" y="' + (y + 27) + '" font-weight="600" fill="' + ink + '">' + l[1] + '</text>';
+    s += '<text x="' + (x0 + 230) + '" y="' + (y + 26) + '" font-size="11.5" fill="' + quiet + '">' + l[2] + '</text>';
+  });
+  s += '<path d="M536 72V516" fill="none" stroke="' + edge + '" stroke-width="1.25" marker-end="url(#stack-arrow)"/>';
+  s += '<path d="M80 346H52V138H78" fill="none" stroke="' + edge + '" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#stack-arrow)"/>';
+  s += '<rect x="552" y="64" width="184" height="460" rx="8" fill="var(--accent-soft)" fill-opacity="0.5" stroke="' + edge + '" stroke-width="1.25"/>';
+  s += '<text x="568" y="88" font-weight="600" fill="' + ink + '">Transversales</text>';
+  T.forEach(function(t, k){
+    var y = 104 + 104 * k;
+    s += '<rect x="568" y="' + y + '" width="152" height="88" rx="8" fill="var(--surface)" stroke="' + edge + '" stroke-width="1.25"/>';
+    s += '<text x="580" y="' + (y + 28) + '" font-weight="600" fill="' + ink + '">' + t[0] + '</text>';
+    s += '<text x="580" y="' + (y + 50) + '" font-size="11.5" fill="' + quiet + '">' + t[1] + '</text>';
+    s += '<text x="580" y="' + (y + 66) + '" font-size="11.5" fill="' + quiet + '">' + t[2] + '</text>';
+  });
+  s += '<rect x="24" y="546" width="16" height="12" rx="3" fill="' + accent + '" fill-opacity="0.12" stroke="' + accent + '" stroke-width="2"/>';
+  s += '<text x="52" y="556" font-size="11.5" fill="' + quiet + '">Capa con más noticias, no necesariamente con más valor</text>';
+  s += '<path d="M24 582H40" fill="none" stroke="' + edge + '" stroke-width="1.25" stroke-dasharray="4 4"/>';
+  s += '<text x="52" y="586" font-size="11.5" fill="' + quiet + '">Ruta local: modelo abierto en tu dispositivo, sin pasar por las capas 3 y 5</text>';
+  s += '<path d="M24 608H44" fill="none" stroke="' + edge + '" stroke-width="1.25" marker-end="url(#stack-arrow)"/>';
+  s += '<text x="52" y="612" font-size="11.5" fill="' + quiet + '">El dinero fluye de arriba abajo: cada capa cobra a la de encima</text>';
+  return '<div class="capas-svg" style="overflow-x:auto"><div style="min-width:560px;max-width:760px">' + s + '</svg></div></div>';
+}
+
 /* Visual de las nueve capas */
 function layerClass(v){
   v = norm(v || "");
@@ -1083,7 +1118,7 @@ var refRe = refList.length ? new RegExp("((?:cap[ií]tulo )?(?:" + refList.map(f
 function linkify(root){
   if (!refRe) return;
   var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: function(n){
-    var p = n.parentNode; while (p && p !== root){ if (/^(A|H1|H2|H3|CODE|TIME)$/.test(p.nodeName)) return NodeFilter.FILTER_REJECT; p = p.parentNode; }
+    var p = n.parentNode; while (p && p !== root){ if (/^(A|H1|H2|H3|CODE|TIME)$/.test(p.nodeName) || p.nodeName.toLowerCase() === "svg") return NodeFilter.FILTER_REJECT; p = p.parentNode; }
     return NodeFilter.FILTER_ACCEPT; }});
   var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(function(n){
@@ -1163,8 +1198,8 @@ function enhance(root){
       }
     }
   });
-  root.querySelectorAll('[data-visual="capas"]').forEach(function(d){ d.innerHTML = layersHTML(false); });
   linkify(root);
+  root.querySelectorAll('[data-visual="capas"]').forEach(function(d){ d.innerHTML = capasSVG(); });
 }
 
 /* Vistas */
@@ -1683,7 +1718,7 @@ function glossify(root){
   var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {acceptNode: function(n){
     if (n.nodeType === 1) {
       if (n.nodeName === "H2") return NodeFilter.FILTER_ACCEPT;
-      if (/^(A|H1|H3|H4|CODE|TIME|BUTTON|TH|SUMMARY|SCRIPT|STYLE)$/.test(n.nodeName) || (n.classList && (n.classList.contains("quiz") || n.classList.contains("tag") || n.classList.contains("minimap") || n.classList.contains("viz") || n.classList.contains("ckl") || n.classList.contains("cklbar")))) return NodeFilter.FILTER_REJECT;
+      if (/^(A|H1|H3|H4|CODE|TIME|BUTTON|TH|SUMMARY|SCRIPT|STYLE)$/.test(n.nodeName) || (n.classList && (n.classList.contains("quiz") || n.classList.contains("capas-svg") || n.nodeName.toLowerCase() === "svg" || n.classList.contains("tag") || n.classList.contains("minimap") || n.classList.contains("viz") || n.classList.contains("ckl") || n.classList.contains("cklbar")))) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_SKIP;
     }
     return NodeFilter.FILTER_ACCEPT; }});

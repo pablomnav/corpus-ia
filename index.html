@@ -1444,7 +1444,7 @@ var DIAGRAMS = {
   },
   "cap-3": function(pr){
     var txt = pr.textContent.replace(/\s+/g, " ");
-    if (txt.indexOf("el modelo del portátil es de pesos abiertos, pequeño, estándar y de texto") < 0 || txt.indexOf("es cerrado, de frontera, de razonamiento y multimodal") < 0) return dgNo("cap-3", "cambió la frase de ejemplo");
+    if (txt.indexOf("es de pesos abiertos, pequeño, estándar y de texto") < 0 || txt.indexOf("es cerrado, de frontera, de razonamiento y multimodal") < 0) return dgNo("cap-3", "cambió la frase de ejemplo");
     var t = dgTable(pr, "Eje", "Categorías"); if (!t) return dgNo("cap-3", "no está la tabla de ejes");
     var A = ["pequeño", "estándar", "texto", "de pesos abiertos"], Z = ["frontera", "de razonamiento", "multimodal", "cerrado"];
     var body = '<div class="kl"><span><i style="background:var(--muted)"></i>El modelo del portátil</span><span><i style="background:var(--pc)"></i>El de pago de los grandes laboratorios</span></div><div class="prof">';

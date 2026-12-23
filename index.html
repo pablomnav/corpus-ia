@@ -1015,6 +1015,18 @@ var view = document.getElementById("view"), nav = document.getElementById("nav")
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
 function norm(s){ return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+/* Une la cifra y el signo % con un espacio de no separación en todo lo que se muestra, para que el % no salte solo a la línea siguiente. */
+var NB_SKIP = /^(SCRIPT|STYLE|TEXTAREA)$/;
+function joinPct(root){
+  if (root.nodeType === 3) { fixPct(root); return; }
+  if (root.nodeType !== 1 || NB_SKIP.test(root.nodeName)) return;
+  var w = document.createTreeWalker(root, 4), n; while ((n = w.nextNode())) fixPct(n);
+}
+function fixPct(n){
+  if (n.nodeValue.indexOf("%") < 0 || (n.parentNode && NB_SKIP.test(n.parentNode.nodeName))) return;
+  var v = n.nodeValue.replace(/(\d) ?%|^ %/g, "$1\u00a0%"); if (v !== n.nodeValue) n.nodeValue = v;
+}
+new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(joinPct); }); }).observe(document.documentElement, {childList: true, subtree: true});
 function el(html){ var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; }
 function shortTitle(c){ return c.title.replace(/^\d+b?\.\s*/, ""); }
 function partName(p){ return p.replace(/^[IVX]+\.\s*/, ""); }

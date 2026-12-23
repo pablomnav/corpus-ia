@@ -2371,7 +2371,7 @@ function buildTree(body){
 }
 /* Cap. 16 · termómetro de ciclo */
 function buildThermo(body){
-  var OVER = ["Gasto circular: inversores que también son proveedores y clientes", "Cartera de pedidos concentrada en muy pocos clientes", "Deuda nueva para financiar capex", "Pilotos sin retorno: pocas empresas ven impacto en resultados"];
+  var OVER = ["Gasto circular: inversores que también son proveedores y clientes", "Compromisos de compra muy superiores a los ingresos", "Deuda nueva para financiar capex", "Pilotos sin retorno: pocas empresas ven impacto en resultados"];
   var REAL = ["Ingresos de IA que crecen con rapidez", "Software con IA integrada que aumenta sus ingresos", "Márgenes de inferencia en mejora", "Escasez real de chips, memoria y energía"];
   var saved = store.get("corpus-termometro", {o: [], r: []});
   function fs(name, list, key){ return '<fieldset><legend>' + name + '</legend>' + list.map(function(t, k){ return '<label><input type="checkbox" data-k="' + key + k + '"' + ((saved[key] || []).indexOf(k) > -1 ? ' checked' : '') + '><span>' + t + '</span></label>'; }).join("") + '</fieldset>'; }

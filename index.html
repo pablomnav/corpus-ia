@@ -1274,7 +1274,7 @@ function home(){
 /* Gráficos clave por capítulo. Cada gráfico usa cifras del propio libro y solo se muestra si esas cifras siguen en el texto (anchors). */
 var KEYCHARTS = {
   "cap-18": [
-    {after: {p: "La IA física, la que actúa"}, type: "bars", max: 1100, ticks: [0, 500, 1000], tickFmt: function(t){ return t === 0 ? "0" : t === 1000 ? "1 millón" : t + ".000"; },
+    {after: {table: "Frente", has: "Dónde está hoy"}, type: "bars", max: 1100, ticks: [0, 500, 1000], tickFmt: function(t){ return t === 0 ? "0" : t === 1000 ? "1 millón" : t + ".000"; },
      anchors: ["unos 50.000 viajes de pago a la semana en mayo de 2024 a 500.000 en marzo de 2026", "superar el millón semanal"],
      title: "Waymo ha multiplicado por diez sus viajes sin conductor en menos de dos años",
      sub: "Viajes de pago por semana en Estados Unidos",
@@ -1284,7 +1284,7 @@ var KEYCHARTS = {
        {l: "Final de 2026", s: "Objetivo de la empresa", v: 1000, goal: true, vl: "1 millón", tip: "Objetivo fijado por Tekedra Mawakana, una de sus dos consejeras delegadas: superar el millón de viajes semanales"}
      ],
      src: "Fuente: texto de este capítulo, con datos de TechCrunch y Bloomberg. La barra sin relleno es un objetivo, no un dato."},
-    {after: {p: "Los primeros datos sobre el efecto real"}, type: "diverge", min: -15, max: 15, ticks: [-15, -10, -5, 0, 5, 10, 15], unit: " %",
+    {after: {p: "Hasta ahí las estimaciones a futuro"}, type: "diverge", min: -15, max: 15, ticks: [-15, -10, -5, 0, 5, 10, 15], unit: " %",
      anchors: ["en torno a un 11 % en las ocupaciones más expuestas", "cerca de un 10 % en las menos expuestas"],
      title: "Entre los más jóvenes, el empleo cae en los trabajos donde la IA puede hacer más tareas",
      sub: "Variación del empleo de los trabajadores de 22 a 25 años en Estados Unidos, de noviembre de 2022 a junio de 2026",

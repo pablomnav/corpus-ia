@@ -325,9 +325,6 @@ button.gl:hover{color:var(--accent)}
 .fc-actions .btn{flex:1 1 140px;min-height:44px;font-size:15px}
 .fc-actions .btn.no{background:var(--surface);color:var(--no);border-color:var(--no)}
 .fc-actions .btn.yes{background:var(--ok);border-color:var(--ok);color:var(--surface)}
-.boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0 6px}
-.boxes div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center;font-size:12px;color:var(--muted)}
-.boxes b{display:block;font-family:var(--mono);font-size:18px;color:var(--ink);font-weight:500}
 .hint{font-size:13px;color:var(--muted);margin-top:10px}
 @media (prefers-reduced-motion:reduce){.prose details.sub > summary::before{transition:none}}
 
@@ -1232,11 +1229,11 @@ function home(){
     '<div class="cta"><a class="btn" href="#' + (CH[0] ? CH[0].slug : "inicio") + '">Empezar a leer</a>' + (nl0 ? '<a class="btn ghost" href="#' + (nl0.code ? "nl-" + nl0.code.toLowerCase() : "newsletters") + '">Última newsletter</a>' : '') + '</div>' +
     '<p class="facts"><span><b>' + CH.length + '</b> capítulos</span><span><b>' + nT + '</b> términos en el glosario</span>' + (rv.last ? '<span>Última revisión: ' + esc(rv.last) + '</span>' : '') + '</p></div>';
   var last = store.get("corpus-last", null), lc = last && bySlug[last], lp = lc && PROG[last];
-  var nRead = CH.filter(function(c){ var k = chState(c.slug); return k === "read" || k === "passed"; }).length, nRev = reviewCount();
+  var nRead = CH.filter(function(c){ var k = chState(c.slug); return k === "read" || k === "passed"; }).length, nKnown = knownCount(GL);
   if (lc || nRead) h += '<section class="block"><h2>Tu ritmo</h2><p class="sub">Se guarda en este navegador. Nada sale de tu equipo.</p><div class="mine">' +
     (lc ? '<a href="#' + lc.slug + '"' + (lp && lp.h ? ' data-cont="' + esc(lp.h[1]) + '"' : '') + '><small>Continuar donde lo dejaste</small><b>Cap. ' + esc(lc.num) + (lp && lp.h ? ' · ' + esc(lp.h[1]) : ' · ' + esc(shortTitle(lc))) + '</b><span>' + esc(shortTitle(lc)) + '</span></a>'
         : '<a href="#' + (CH[0] ? CH[0].slug : "inicio") + '"><small>Empieza aquí</small><b>Cap. 1 · ' + esc(CH[0] ? shortTitle(CH[0]) : "") + '</b><span>Unos ' + Math.max(1, Math.round((CH[0] || {words: 0}).words / 210)) + ' min de lectura</span></a>') +
-    '<a class="rev" href="#repaso"><small>Repaso de hoy</small><b>' + (nRev ? nRev + (nRev === 1 ? " tarjeta" : " tarjetas") + ' · ~' + Math.max(1, Math.round(nRev / 3)) + ' min' : "Al día: nada pendiente") + '</b><span>Términos del glosario con repaso espaciado</span></a>' +
+    '<a class="rev" href="#repaso"><small>Repaso del glosario</small><b>Sabes ' + nKnown + ' de ' + GL.length + ' conceptos</b><span>Comprueba cuáles dominas</span></a>' +
     '<a href="#' + (CH[0] ? CH[0].slug : "inicio") + '" data-noop><small>Progreso</small><b>' + nRead + ' de ' + CH.length + ' capítulos leídos</b><span class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * nRead / Math.max(1, CH.length)) + '%"></i></span></a>' +
     '</div></section>';
   if ((HOME.routes || []).length) {
@@ -2053,46 +2050,39 @@ function connectNL(pr, terms){
   pr.parentNode.insertBefore(box, pr);
 }
 
-/* Repaso espaciado del glosario (Leitner, 5 cajas) */
-var INT = [1, 2, 4, 8, 16], NEW_PER_DAY = 6;
+/* Repaso del glosario: cada término está pendiente o sabido */
 var LT = store.get("corpus-leitner", {});
 var rvState = {block: ""};
-function dueList(block, extraNew){
-  var t = today(), due = [], fresh = [];
+function known(g){ var s = LT[g.term]; return !!s && s.b > 1; }
+function knownCount(list){ return list.filter(known).length; }
+function inBlock(block){ return GL.filter(function(g){ return !block || g.block === block; }); }
+function pending(block){
+  var fresh = [], again = [];
   GL.forEach(function(g, i){
-    if (block && g.block !== block) return;
-    var s = LT[g.term];
-    if (!s) fresh.push(i); else if (s.d <= t) due.push(i);
+    if ((block && g.block !== block) || known(g)) return;
+    (LT[g.term] ? again : fresh).push(i);
   });
-  var newToday = store.get("corpus-new-" + t, 0);
-  var allow = Math.max(0, NEW_PER_DAY - newToday) + (extraNew || 0);
-  return due.concat(fresh.slice(0, allow));
+  return fresh.concat(again);
 }
-function reviewCount(){ return dueList("").length; }
 function review(){
   var blocks = []; GL.forEach(function(g){ if (blocks.indexOf(g.block) < 0) blocks.push(g.block); });
-  var queue = dueList(rvState.block), pos = 0, again = {}, doneN = 0, flipped = false;
-  view.innerHTML = '<div class="ref-head"><div class="eyebrow">Repaso</div><h1>Repaso del glosario</h1><p>Tarjetas de los ' + GL.length + ' términos del glosario. Lo que sabes vuelve cada vez más espaciado (1, 2, 4, 8 y 16 días); lo que no, vuelve mañana. Tu avance se guarda en este navegador.</p></div>' +
+  var queue = pending(rvState.block), pos = 0, flipped = false;
+  view.innerHTML = '<div class="ref-head"><div class="eyebrow">Repaso</div><h1>Repaso del glosario</h1><p>Comprueba cuáles de los ' + GL.length + ' conceptos del glosario dominas. Intenta explicar cada uno con tus palabras, mira la respuesta y marca si lo sabías. Tu progreso se guarda en este navegador, así que puedes seguir otro día donde lo dejaste.</p></div>' +
     '<div class="fc-wrap"><div class="fc-top"><span id="fcCount"></span><label>Bloque <select id="fcBlock"><option value="">Todos</option>' + blocks.map(function(b){ return '<option' + (b === rvState.block ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join("") + '</select></label></div>' +
-    '<div class="fc" id="fc" aria-live="polite"></div><p class="hint">Atajos: espacio para dar la vuelta, 1 «Repasar», 2 «Lo sabía».</p><div class="boxes" id="boxes" aria-label="Tarjetas por caja"></div></div>' + footer();
+    '<div class="fc" id="fc" aria-live="polite"></div></div>' + footer();
   var fc = document.getElementById("fc");
-  function boxes(){
-    var n = [0, 0, 0, 0, 0]; GL.forEach(function(g){ var s = LT[g.term]; if (s) n[s.b - 1]++; });
-    document.getElementById("boxes").innerHTML = n.map(function(v, k){ return '<div><b>' + v + '</b>Caja ' + (k + 1) + '<br>cada ' + INT[k] + (INT[k] === 1 ? ' día' : ' días') + '</div>'; }).join("");
-  }
   function draw(){
-    document.getElementById("fcCount").textContent = pos < queue.length ? "Tarjeta " + (pos + 1) + " de " + queue.length : doneN + " repasadas hoy";
+    var list = inBlock(rvState.block);
+    document.getElementById("fcCount").textContent = "Sabes " + knownCount(list) + " de " + list.length + " conceptos";
     if (pos >= queue.length) {
-      var more = dueList(rvState.block, NEW_PER_DAY).length;
-      fc.innerHTML = '<div class="front">Repaso de hoy completado</div><p>' + (doneN ? "Has repasado " + doneN + " tarjetas. " : "") + 'Vuelve mañana: las tarjetas reaparecen cuando toca.</p><div class="fc-actions">' + (more ? '<button class="btn ghost" type="button" id="fcMore">Añadir 6 tarjetas nuevas</button>' : '') + '<a class="btn" href="#inicio" style="text-decoration:none;text-align:center">Volver al inicio</a></div>';
-      var mb = document.getElementById("fcMore"); if (mb) mb.addEventListener("click", function(){ queue = dueList(rvState.block, NEW_PER_DAY); pos = 0; draw(); });
-      boxes(); return;
+      fc.innerHTML = '<div class="front">' + (rvState.block ? "Ya dominas este bloque" : "Ya dominas todo el glosario") + '</div><p>Puedes empezar de nuevo cuando quieras refrescarlos.</p><div class="fc-actions"><button class="btn ghost" type="button" id="fcReset">Empezar de nuevo</button><a class="btn" href="#inicio" style="text-decoration:none;text-align:center">Volver al inicio</a></div>';
+      document.getElementById("fcReset").addEventListener("click", function(){ list.forEach(function(g){ delete LT[g.term]; }); store.set("corpus-leitner", LT); review(); });
+      return;
     }
     var g = GL[queue[pos]], lay = g.layer === "T" ? "Transversal" : (g.layer ? "Capa " + g.layer : "");
     flipped = false;
     fc.innerHTML = '<span class="lbadge">' + esc(g.block) + (lay ? ' · ' + esc(lay) : '') + '</span><div class="front">' + esc(g.term) + '</div><p class="hint" style="margin:0">¿Sabrías explicarlo con tus palabras?</p><div class="fc-actions"><button class="btn" type="button" id="fcFlip">Mostrar respuesta</button></div>';
     document.getElementById("fcFlip").addEventListener("click", flip);
-    boxes();
   }
   function flip(){
     if (flipped || pos >= queue.length) return; flipped = true;
@@ -2104,20 +2094,13 @@ function review(){
   }
   function answer(ok){
     if (!flipped) return;
-    var i = queue[pos], g = GL[i], s = LT[g.term];
-    if (!s) { var k = "corpus-new-" + today(); store.set(k, store.get(k, 0) + 1); s = {b: 1}; }
-    if (ok) { s.b = Math.min(5, s.b + 1); s.d = today(INT[s.b - 1]); }
-    else { s.b = 1; s.d = today(1); if (!again[i]) { again[i] = 1; queue.push(i); } }
-    LT[g.term] = s; store.set("corpus-leitner", LT); doneN++; pos++; draw();
+    var i = queue[pos], g = GL[i];
+    LT[g.term] = {b: ok ? 2 : 1}; store.set("corpus-leitner", LT);
+    if (!ok) queue.push(i);
+    pos++; draw();
     var f = fc.querySelector("button, a"); if (f) f.focus();
   }
   document.getElementById("fcBlock").addEventListener("change", function(e){ rvState.block = e.target.value; review(); });
-  view.onkeydown = function(e){
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.nodeName)) return;
-    if (e.key === " " && !flipped && pos < queue.length) { e.preventDefault(); flip(); }
-    else if (e.key === "1" && flipped) answer(false);
-    else if (e.key === "2" && flipped) answer(true);
-  };
   draw();
   setActive("repaso"); document.title = "Repaso · Lo que debes saber sobre IA";
 }

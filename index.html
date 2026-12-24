@@ -2153,7 +2153,7 @@ function buildPipeline(body, fig){
     ["Embeddings", "Cada token pasa a ser un <b>vector</b>: una lista de números (aquí 8; en un modelo real, miles) que sitúa su significado en un mapa."],
     ["Atención", "Para interpretar «banco», el modelo mira sobre todo a <b>«dio»</b>: aquí es una entidad que da algo, no un asiento. El grosor del arco es cuánto se fija."],
     ["Puntuaciones", "La última capa puntúa cada token posible del vocabulario y lo convierte en <b>probabilidades</b> para el siguiente."],
-    ["Muestreo", "Se elige un token según esas probabilidades (aquí <b>«préstamo»</b>), se añade al texto y se vuelve a empezar con la frase ampliada."]
+    ["Muestreo", "Se elige un token según esas probabilidades (aquí <b>«préstamo»</b>), se añade al texto y se vuelve al paso 2 con el token nuevo."]
   ];
   var s = 0;
   body.innerHTML = '<div class="steps" role="group" aria-label="Pasos">' + STEPS.map(function(x, k){ return '<button type="button" data-s="' + k + '">' + (k + 1) + '. ' + x[0] + '</button>'; }).join("") + '</div>' +
@@ -2288,7 +2288,7 @@ function widgets(pr, slug){
     makeViz(sectionEnd(pr, "cómo-escribe-paso-a-paso"), {title: "De la frase al siguiente token, paso a paso", q: "¿Cuánto escribe el modelo en cada vuelta?",
       opts: [["Una frase completa", 0], ["Un token (un trozo de palabra)", 1], ["Un párrafo", 0]],
       answer: "Escribe un token cada vez y vuelve a leerlo todo antes de escribir el siguiente.",
-      look: "los cinco pasos se repiten por cada token. Usa los botones o las flechas ← → del teclado.", build: buildPipeline});
+      look: "los pasos 2 a 5 se repiten por cada token. Usa los botones o las flechas ← → del teclado.", build: buildPipeline});
     makeViz(sectionEnd(pr, "temperatura-y-otros-controles"), {title: "Simulador de temperatura", q: "¿Qué pasa con la temperatura muy baja?",
       opts: [["Casi siempre sale la misma palabra", 1], ["Salen palabras al azar", 0], ["El modelo se vuelve más listo", 0]],
       answer: "La temperatura baja afila las probabilidades: gana casi siempre el candidato más probable.",

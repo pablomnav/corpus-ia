@@ -177,9 +177,18 @@ def search_blocks(md):
     return blocks
 
 
+ANNEX_RE = re.compile(r"(?ms)^## (Anexo ([A-Z])\. [^\n]+)\n(.*?)(?=^## |\Z)")
+# Ficha «Dato a fecha de…»: desde su título hasta el siguiente. La web la muestra plegada.
+FICHA_RE = re.compile(r"(?ms)^#### Dato a fecha[^\n]*\n.*?(?=^#{1,4} |\Z)")
+
+
+def reading_words(md):
+    return len(plain(FICHA_RE.sub("", md)).split())
+
+
 def build(mds, today):
     hub = mds.get("Estructura", "")
-    data = {"generated": today, "chapters": [], "parts": [], "ref": {}, "home": {}}
+    data = {"generated": today, "chapters": [], "annexes": [], "parts": [], "ref": {}, "home": {}}
     seen = set()
     part = ""
     for _, head, rows in tables(hub):
@@ -196,11 +205,19 @@ def build(mds, today):
             if part not in data["parts"]:
                 data["parts"].append(part)
             h1, body = split_h1(fix_refs(mds[title]))
+            for title_a, letter, md_a in ANNEX_RE.findall(body):
+                md_a = re.sub(r"(?m)^### ", "## ", md_a)
+                html_a, toc_a = render(md_a)
+                data["annexes"].append({
+                    "num": letter, "slug": "anexo-" + letter.lower(), "parent": "cap-" + num.lower(),
+                    "title": title_a.strip(), "h1": title_a.strip(), "question": "", "html": html_a,
+                    "toc": toc_a, "words": reading_words(md_a), "search": search_blocks(md_a)})
+            body = ANNEX_RE.sub("", body)
             body_html, toc = render(body)
             data["chapters"].append({
                 "num": num, "slug": "cap-" + num.lower(), "title": title, "h1": h1 or title,
                 "part": part, "question": r[3], "html": body_html, "toc": toc,
-                "words": len(plain(body).split()), "search": search_blocks(body)})
+                "words": reading_words(body), "search": search_blocks(body)})
     for name in sorted(mds):
         if name in seen or name in REF_TABS or name == "Estructura" or NL_RE.match(name):
             continue
@@ -315,8 +332,8 @@ def read_corpus(path):
 
 def stamp_chapters(data, prev, today):
     """La fecha de cada capítulo solo cambia si cambia su texto."""
-    old = {c["slug"]: c for c in prev.get("chapters", [])}
-    for c in data["chapters"]:
+    old = {c["slug"]: c for c in prev.get("chapters", []) + prev.get("annexes", [])}
+    for c in data["chapters"] + data["annexes"]:
         o = old.get(c["slug"])
         same = o is not None and o.get("updated") and text_of(o) == text_of(c)
         c["updated"] = o["updated"] if same else today

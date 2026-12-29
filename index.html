@@ -293,6 +293,13 @@ button.gl:hover{color:var(--accent)}
 .btn.ghost{background:var(--surface);color:var(--accent)}
 .btn[disabled]{opacity:.5;cursor:default}
 .quiz .score{font-size:20px;font-weight:600;margin:0 0 6px}
+.prose details.ficha{border:1px solid var(--line);border-radius:6px;padding:0 16px;margin:8px 0 22px}
+.prose details.ficha > summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;min-height:44px;padding:8px 0;font-size:14px;font-weight:600;color:var(--muted)}
+.prose details.ficha > summary .ver{color:var(--accent);font-weight:400}
+.prose details.ficha[open] > summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.prose details.ficha > p,.prose details.ficha > ul{max-width:35em}
+.annex-link{margin:24px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:6px}
+.nav-link.annex{padding-left:28px;font-size:13px}
 .prose details.sub{border-top:1px solid var(--line);margin:0}
 .prose details.sub:last-of-type{border-bottom:1px solid var(--line);margin-bottom:20px}
 .prose details.sub > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 0;min-height:44px}
@@ -1008,6 +1015,9 @@ var IS_PUBLIC = /\.github\.io$/i.test(location.hostname);
 function scrubDocLinks(root){ if (!IS_PUBLIC || !root) return; root.querySelectorAll('a[href*="claude.ai/"]').forEach(function(a){ if (a.classList.contains("chip")) a.remove(); else a.replaceWith(document.createTextNode(a.textContent)); }); }
 var bySlug = {}; CH.forEach(function(c, i){ c.i = i; bySlug[c.slug] = c; });
 var byNum = {}; CH.forEach(function(c){ byNum[c.num.toLowerCase()] = c; });
+var AX = D.annexes || [];
+AX.forEach(function(a){ var p = bySlug[a.parent]; a.part = p ? p.part : ""; bySlug[a.slug] = a; });
+function annexesOf(slug){ return AX.filter(function(a){ return a.parent === slug; }); }
 var view = document.getElementById("view"), nav = document.getElementById("nav");
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
@@ -1053,6 +1063,7 @@ function buildNav(){
     h += '<div class="nav-group pt-' + partIdx(p) + '"><p class="nav-label">' + ringSVG(p) + '<span>' + esc(partNum(p) ? "Parte " + partNum(p) + " · " + partName(p) : p) + '</span></p>';
     CH.filter(function(c){ return c.part === p; }).forEach(function(c){
       h += '<a class="nav-link" href="#' + c.slug + '" data-r="' + c.slug + '"><span class="n">' + esc(c.num) + '</span><span>' + esc(shortTitle(c)) + '</span><span class="st" data-st="' + c.slug + '" role="img"></span></a>';
+      annexesOf(c.slug).forEach(function(a){ h += '<a class="nav-link annex" href="#' + a.slug + '" data-r="' + a.slug + '"><span class="n">' + esc(a.num) + '</span><span>' + esc(a.title) + '</span></a>'; });
     });
     h += '</div>';
   });
@@ -1127,7 +1138,7 @@ function layersHTML(compact){
 }
 
 /* Mejoras sobre el HTML del documento */
-var refList = CH.map(function(c){ return [c.title, c.slug]; }).sort(function(a, b){ return b[0].length - a[0].length; });
+var refList = CH.map(function(c){ return [c.title, c.slug]; }).concat(AX.map(function(a){ return ["Anexo " + a.num, a.slug]; })).sort(function(a, b){ return b[0].length - a[0].length; });
 var refRe = refList.length ? new RegExp("((?:cap[ií]tulo )?(?:" + refList.map(function(r){ return r[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + "))|(cap[ií]tulo (\\d{1,2}b?))(?!\\w)", "g") : null;
 function linkify(root){
   if (!refRe) return;
@@ -1191,8 +1202,16 @@ function enhance(root){
     }
   });
   requestAnimationFrame(function(){ root.querySelectorAll(".table-wrap").forEach(function(w){ w.classList.toggle("scrolls", w.scrollWidth > w.clientWidth + 2); }); });
+  root.querySelectorAll("h4").forEach(function(h){
+    var t = h.textContent.trim(); if (!/^Dato a fecha/.test(t)) return;
+    var d = document.createElement("details"); d.className = "ficha";
+    var s = document.createElement("summary"); s.innerHTML = '<span></span><span class="ver">Ver cifras y detalle</span>'; s.firstChild.textContent = t;
+    var nx = h.nextSibling; h.parentNode.insertBefore(d, h); d.appendChild(s); h.parentNode.removeChild(h);
+    while (nx && !(nx.nodeType === 1 && /^H[1-4]$/.test(nx.nodeName))) { var cur = nx; nx = nx.nextSibling; d.appendChild(cur); }
+    d.addEventListener("toggle", function(){ d.querySelectorAll(".table-wrap").forEach(function(w){ w.classList.toggle("scrolls", w.scrollWidth > w.clientWidth + 2); }); });
+  });
   root.querySelectorAll("p > strong:first-child").forEach(function(s){
-    var p = s.parentNode; if (p.parentNode !== root && !p.parentNode.classList.contains("prose")) return;
+    var p = s.parentNode; if (p.parentNode !== root && !p.parentNode.classList.contains("prose") && !p.parentNode.classList.contains("ficha")) return;
     var t = s.textContent.trim(), kind = null, label = null;
     if (/^Caso\b/.test(t)) { kind = "caso"; label = "Caso"; }
     else if (/^Marco\b/.test(t)) { kind = "marco"; label = "Marco reutilizable"; }
@@ -1262,6 +1281,7 @@ function home(){
     h += '<div class="part pt-' + partIdx(p) + '"><h3>' + (partNum(p) ? '<small>Parte ' + partNum(p) + '</small>' + esc(partName(p)) : esc(p)) + '</h3><div class="chs">';
     CH.filter(function(c){ return c.part === p; }).forEach(function(c){
       h += '<a class="ch-link" href="#' + c.slug + '"><span class="n">' + esc(c.num) + '</span><span class="t">' + esc(shortTitle(c)) + (c.question ? '<span class="q">' + c.question.replace(/<[^>]+>/g, "") + '</span>' : '') + '</span></a>';
+      annexesOf(c.slug).forEach(function(a){ h += '<a class="ch-link annex" href="#' + a.slug + '"><span class="n">' + esc(a.num) + '</span><span class="t">' + esc(a.title) + '</span></a>'; });
     });
     h += '</div></div>';
   });
@@ -1513,28 +1533,30 @@ function diagrams(pr, slug){
   var node = el(r.html).firstChild; r.after.parentNode.insertBefore(node, r.after.nextSibling);
 }
 function chapter(c, focus){
-  var prev = CH[c.i - 1], next = CH[c.i + 1];
+  var parent = c.parent ? bySlug[c.parent] : null, ws = parent ? parent.slug : c.slug;
+  var prev = parent ? null : CH[c.i - 1], next = parent ? null : CH[c.i + 1];
   var mins = Math.max(1, Math.round(c.words / 210));
   var toc = (c.toc || []).map(function(t){ return '<a href="#' + c.slug + '" data-to="' + esc(t.id) + '">' + esc(t.name) + '</a>'; }).join("");
-  var h = '<div class="chapter pt-' + partIdx(c.part) + '"><article><header class="chap-head"><div class="eyebrow"><span class="badge">' + esc(c.num) + '</span>' + esc(partNum(c.part) ? "Parte " + partNum(c.part) + " · " + partName(c.part) : c.part) + '</div>' +
+  var h = '<div class="chapter pt-' + partIdx(c.part) + '"><article><header class="chap-head"><div class="eyebrow"><span class="badge">' + esc(c.num) + '</span>' + esc(parent ? "Anexo del capítulo " + parent.num : partNum(c.part) ? "Parte " + partNum(c.part) + " · " + partName(c.part) : c.part) + '</div>' +
     '<h1 tabindex="-1">' + esc(String(c.h1 || c.title).replace(/^\d+b?\.\s*/, "")) + '</h1>' + (c.question ? '<p class="lede">' + esc(c.question.replace(/<[^>]+>/g, "")) + '</p>' : '') +
-    '<p class="meta">' + (c.updated ? 'Capítulo actualizado el ' + esc(fmtLong(c.updated)) + ' · ' : '') + 'Unos ' + mins + ' min de lectura</p></header><div class="prose" id="prose">' + c.html + '</div>' +
-    '<div class="pager">' + (prev ? '<a href="#' + prev.slug + '"><small>Anterior</small>' + esc(prev.title) + '</a>' : '') + (next ? '<a class="next" href="#' + next.slug + '"><small>Siguiente</small>' + esc(next.title) + '</a>' : '') + '</div>' +
+    '<p class="meta">' + (c.updated ? (parent ? 'Anexo' : 'Capítulo') + ' actualizado el ' + esc(fmtLong(c.updated)) + ' · ' : '') + 'Unos ' + mins + ' min de lectura</p></header><div class="prose" id="prose">' + c.html + '</div>' +
+    annexesOf(c.slug).map(function(a){ return '<p class="annex-link"><a href="#' + a.slug + '">' + esc(a.title) + ' →</a></p>'; }).join("") +
+    '<div class="pager">' + (parent ? '<a href="#' + parent.slug + '"><small>Volver al capítulo</small>' + esc(parent.title) + '</a>' : '') + + (prev ? '<a href="#' + prev.slug + '"><small>Anterior</small>' + esc(prev.title) + '</a>' : '') + (next ? '<a class="next" href="#' + next.slug + '"><small>Siguiente</small>' + esc(next.title) + '</a>' : '') + '</div>' +
     footer() + '</article>' + (toc ? '<aside class="toc"><p>En este capítulo</p>' + toc + '</aside>' : '') + '</div>';
   view.innerHTML = h;
   var pr = document.getElementById("prose");
-  curChapter = c.slug;
-  esencial(pr); quizzes(pr, c.slug); enhance(pr); formulas(pr);
+  curChapter = parent ? null : c.slug;
+  esencial(pr); quizzes(pr, ws); enhance(pr); formulas(pr);
   if (c.slug === "cap-14") segment4b(pr);
-  try { widgets(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
-  try { tools(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
-  try { explorables(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
+  try { widgets(pr, ws); } catch (e) { if (window.console) console.warn(e); }
+  try { tools(pr, ws); } catch (e) { if (window.console) console.warn(e); }
+  try { explorables(pr, ws); } catch (e) { if (window.console) console.warn(e); }
   if (c.slug === "cap-1") { try { hitosViz(pr); } catch (e) { if (window.console) console.warn(e); } }
   glossify(pr);
   try { keyCharts(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
   try { diagrams(pr, c.slug); } catch (e) { if (window.console) console.warn(e); }
   bindToc(); spy(); trackRead();
-  try { routeBar(c.slug); } catch (e) { if (window.console) console.warn(e); }
+  if (!parent) try { routeBar(c.slug); } catch (e) { if (window.console) console.warn(e); }
   setActive(c.slug); document.title = c.title + " · Lo que debes saber sobre IA";
   if (focus) focusHeading(focus);
 }
@@ -3109,7 +3131,7 @@ function buildConfig(body){
 var qInput = document.getElementById("q"), live = document.getElementById("live");
 if (window.matchMedia && matchMedia("(max-width:520px)").matches) qInput.placeholder = "Buscar";
 var SEARCH = [];
-CH.forEach(function(c){ (c.search || []).forEach(function(b){ SEARCH.push({type: "Capítulos", slug: c.slug, where: c.title, head: b[0], text: b[1], nt: norm(b[0] + " " + b[1])}); }); });
+CH.concat(AX).forEach(function(c){ (c.search || []).forEach(function(b){ SEARCH.push({type: "Capítulos", slug: c.slug, where: c.title, head: b[0], text: b[1], nt: norm(b[0] + " " + b[1])}); }); });
 [["glosario", "Glosario", "Glosario"], ["sobre", "Sobre este libro", "Otras páginas"]].forEach(function(k){
   var r = REF[k[0]]; if (r && r.search) r.search.forEach(function(b){ SEARCH.push({type: k[2], slug: k[0], where: k[1], head: b[0], text: b[1], nt: norm(b[0] + " " + b[1])}); });
 });

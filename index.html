@@ -1268,6 +1268,8 @@ function home(){
   h += '</div></section>';
   var nl = (REF.newsletters && REF.newsletters.items) || [];
   if (nl.length) h += '<section class="block"><h2>Última newsletter</h2>' + nlCard(nl[0]) + '<p class="sub" style="margin-top:10px"><a href="#newsletters">Ver todas las newsletters</a></p></section>';
+  var sb = REF.sobre;
+  if (sb) h += '<section class="block" id="sobre-libro"><h2>Sobre este libro</h2><div class="prose">' + sb.html.replace(/<p>Las opiniones son personales[^<]*<\/p>/, "").replace(/<(\/?)h2\b/g, "<$1h3") + '</div></section>';
   view.innerHTML = h + footer();
   var cont = view.querySelector("a[data-cont]"); if (cont) cont.addEventListener("click", function(){ pendingFocus = cont.getAttribute("data-cont"); });
   var np = view.querySelector("a[data-noop]"); if (np) { var firstUnread = CH.filter(function(c){ return !chState(c.slug) || chState(c.slug) === "started"; })[0]; if (firstUnread) np.href = "#" + firstUnread.slug; }
@@ -3248,18 +3250,18 @@ function route(){
   if (/^ruta-/.test(r) && startRoute(r.slice(5))) return;
   var f = pendingFocus; pendingFocus = null;
   curChapter = null; view.onkeydown = null; hideGl();
-  var reading = !!bySlug[r] || /^nl-/.test(r) || r === "sobre";
+  var reading = !!bySlug[r] || /^nl-/.test(r);
   if (bySlug[r]) chapter(bySlug[r], f);
   else if (r === "glosario") glossary();
   else if (r === "tesis") theses();
   else if (r === "repaso") review();
   else if (r === "newsletters") newsletters();
   else if (/^nl-\d{4}-w\d{2}$/.test(r)) nlPage(r, f);
-  else if (r === "sobre") docPage("sobre", "sobre");
   else home();
   document.querySelectorAll(".toplinks [data-r]").forEach(function(a){ var on = a.getAttribute("data-r") === r || (r.indexOf("nl-") === 0 && a.getAttribute("data-r") === "newsletters"); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   progress(reading);
   if (!f) { window.scrollTo(0, 0); if (!/^nl-/.test(r)) focusH1(); }
+  if (r === "sobre") { var sl = document.getElementById("sobre-libro"); if (sl) sl.scrollIntoView({block: "start"}); }
   firstRoute = false;
 }
 document.getElementById("menuBtn").addEventListener("click", function(){

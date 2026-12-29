@@ -25,7 +25,8 @@ except ImportError:  # pragma: no cover
     sys.exit("Falta el paquete 'markdown' de Python (pip install markdown).")
 
 CLOSE = "<" + "/script>"
-REF_TABS = ["Panel", "Glosario", "Tesis y mercado", "Newsletters", "Fuentes y filtro"]
+# "Panel" y "Fuentes y filtro" son pestañas internas: no salen en la web.
+REF_TABS = ["Panel", "Glosario", "Tesis y mercado", "Newsletters", "Fuentes y filtro", "Sobre este libro"]
 
 # Etiquetas antiguas de referencias cruzadas -> título actual del capítulo.
 STALE = [
@@ -294,12 +295,31 @@ def build(mds, today):
                          "label": re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", r[1])})
     data["ref"]["newsletters"] = {"title": "Newsletters", "items": news}
 
-    for key, name in (("fuentes", "Fuentes y filtro"), ("panel", "Panel")):
-        h1x, bx = split_h1(mds.get(name, ""))
-        hx, tocx = render(bx)
-        data["ref"][key] = {"title": name, "h1": h1x or name, "html": hx, "toc": tocx, "search": search_blocks(bx)}
+    h1x, bx = split_h1(mds["Sobre este libro"])
+    hx, tocx = render(bx)
+    data["ref"]["sobre"] = {"title": "Sobre este libro", "h1": h1x or "Sobre este libro", "html": hx,
+                            "toc": tocx, "search": search_blocks(bx)}
     data["ref"]["glosario"]["search"] = [[x["block"], plain(x["term"] + ": " + re.sub("<[^>]+>", "", x["def"]))] for x in terms]
     return data
+
+
+def text_of(chapter):
+    t = chapter["title"] + " " + re.sub(r"<[^>]+>", "", chapter["html"])
+    return re.sub(r"\s+", " ", html.unescape(t)).strip()
+
+
+def read_corpus(path):
+    raw = open(path, encoding="utf-8").read().strip().rstrip(";")
+    return json.loads(raw[len("window.CORPUS="):].replace("<\\/", "</"))
+
+
+def stamp_chapters(data, prev, today):
+    """La fecha de cada capítulo solo cambia si cambia su texto."""
+    old = {c["slug"]: c for c in prev.get("chapters", [])}
+    for c in data["chapters"]:
+        o = old.get(c["slug"])
+        same = o is not None and o.get("updated") and text_of(o) == text_of(c)
+        c["updated"] = o["updated"] if same else today
 
 
 NL_RE = re.compile(r"^Newsletter IA\s*·\s*(\d{4}-W\d{2})")
@@ -313,6 +333,8 @@ def build_newsletters(mds):
             continue
         h1, body = split_h1(md.replace("\\~", "~"))
         body = re.sub(r"^\s*[A-Z][a-z]{2} \d{1,2}, \d{4} · @\S+\s*\n", "", body)
+        # La mención del autor junto a la fecha nunca se publica.
+        body = re.sub(r"\A(\s*[^\n]{0,40}?)[ \t]*·[ \t]*@[^\n]*", r"\1", body)
         html_, toc = render(body)
         out[m.group(1)] = {"code": m.group(1), "title": h1 or name, "html": html_, "toc": toc,
                            "search": search_blocks(body)}
@@ -339,17 +361,26 @@ def main():
     ap.add_argument("--js", help="escribe los datos como corpus.js (modo habitual)")
     ap.add_argument("--nl-dir", default="newsletters", help="carpeta para los ficheros de cada newsletter")
     ap.add_argument("--md")
+    ap.add_argument("--prev", help="corpus.js publicado, para conservar la fecha de cada capítulo (por defecto, --js)")
+    ap.add_argument("--sin-previo", action="store_true", help="fecha todos los capítulos hoy (solo la primera vez)")
     ap.add_argument("--transcripts", default=os.path.expanduser("~/.claude/projects"))
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--embed-self", action="store_true")
     a = ap.parse_args()
     mds = from_dir(a.md) if a.md else from_transcripts(a.transcripts)
     mds = {k: fix_refs(v) for k, v in mds.items()}
-    need = ["Estructura", "Glosario"]
+    need = ["Estructura", "Glosario", "Sobre este libro"]
     miss = [x for x in need if x not in mds]
     if miss:
         sys.exit("Faltan exportaciones: " + ", ".join(miss))
     data = build(mds, a.date)
+    prev = a.prev or a.js
+    if prev and os.path.exists(prev):
+        stamp_chapters(data, read_corpus(prev), a.date)
+    elif a.sin_previo or a.template:
+        stamp_chapters(data, {}, a.date)
+    else:
+        sys.exit("Falta el corpus.js publicado (--prev): sin él se perdería la fecha de cada capítulo.")
     nls = build_newsletters(mds)
     if nls:
         os.makedirs(a.nl_dir, exist_ok=True)

@@ -1036,7 +1036,13 @@ function fmtDate(iso){
   return (+m[3]) + " " + mo + " " + m[1];
 }
 
-document.getElementById("stamp").textContent = D.generated ? "Copia del " + fmtDate(D.generated) : "";
+function fmtLong(iso){
+  var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return iso || "";
+  var mo = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][+m[2]-1];
+  return (+m[3]) + " de " + mo + " de " + m[1];
+}
+
+document.getElementById("stamp").textContent = D.generated ? "Actualizado el " + fmtLong(D.generated) : "";
 
 /* Navegación lateral */
 function buildNav(){
@@ -1054,8 +1060,7 @@ function buildNav(){
     '<a class="nav-link single" href="#glosario" data-r="glosario">Glosario · ' + g + ' términos</a>' +
     '<a class="nav-link single" href="#tesis" data-r="tesis">Tesis y mercado</a>' +
     '<a class="nav-link single" href="#newsletters" data-r="newsletters">Newsletters</a>' +
-    '<a class="nav-link single" href="#fuentes" data-r="fuentes">Fuentes y filtro</a>' +
-    '<a class="nav-link single" href="#panel" data-r="panel">Cómo se actualiza</a></div>' +
+    '<a class="nav-link single" href="#sobre" data-r="sobre">Sobre este libro</a></div>' +
     '<div class="legend-st" aria-hidden="true"><span><i class="st"></i>Sin empezar</span><span><i class="st started"></i>Empezado</span><span><i class="st read"></i>Leído</span><span><i class="st passed"></i>Comprobado</span></div>';
   nav.innerHTML = h;
   refreshNav();
@@ -1216,7 +1221,7 @@ function setActive(r){
   nav.querySelectorAll("[data-r]").forEach(function(a){ if (a.getAttribute("data-r") === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
 }
 function footer(){
-  return '<footer class="foot">Copia de lectura generada el ' + esc(fmtDate(D.generated)) + (IS_PUBLIC ? '. Se actualiza cada semana.' : ' a partir del <a href="' + DOC_URL + '" target="_blank" rel="noopener">documento maestro</a>, que es la fuente que se edita y se actualiza cada semana.') + ' Es información para razonar, no consejo de inversión ni jurídico.</footer>';
+  return '<footer class="foot">Actualizado el ' + esc(fmtLong(D.generated)) + (IS_PUBLIC ? '. Se actualiza cada semana.' : ' a partir del <a href="' + DOC_URL + '" target="_blank" rel="noopener">documento maestro</a>, que es la fuente que se edita y se actualiza cada semana.') + ' Es información para razonar, no consejo de inversión ni jurídico. Las opiniones son personales y no representan a mi empresa. <a href="#sobre">Sobre este libro</a></footer>';
 }
 function chipRefs(html){
   return html.replace(/(\b\d{1,2}b?\b)(?![^<]*>)/g, function(m){ var c = byNum[m.toLowerCase()]; return c ? '<a class="cref" href="#' + c.slug + '" title="' + esc(c.title) + '">' + m + '</a>' : m; });
@@ -1227,7 +1232,7 @@ function home(){
   var nl0 = ((REF.newsletters && REF.newsletters.items) || [])[0];
   var h = '<div class="hero cover"><div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="eyebrow">Manual vivo · revisado cada mes, con newsletter semanal</div><h1>Lo que debes saber sobre IA</h1>' + (HOME.intro || "").split("\n\n").map(function(t){ return '<p class="intro">' + t + '</p>'; }).join("") + '' +
     '<div class="cta"><a class="btn" href="#' + (CH[0] ? CH[0].slug : "inicio") + '">Empezar a leer</a>' + (nl0 ? '<a class="btn ghost" href="#' + (nl0.code ? "nl-" + nl0.code.toLowerCase() : "newsletters") + '">Última newsletter</a>' : '') + '</div>' +
-    '<p class="facts"><span><b>' + CH.length + '</b> capítulos</span><span><b>' + nT + '</b> términos en el glosario</span>' + (rv.last ? '<span>Última revisión: ' + esc(rv.last) + '</span>' : '') + '</p></div>';
+    '<p class="facts"><span><b>' + CH.length + '</b> capítulos</span><span><b>' + nT + '</b> términos en el glosario</span>' + (D.generated ? '<span>Actualizado el ' + esc(fmtLong(D.generated)) + '</span>' : '') + (rv.next ? '<span>Próxima revisión completa: ' + esc(rv.next) + '</span>' : '') + '</p></div>';
   var last = store.get("corpus-last", null), lc = last && bySlug[last], lp = lc && PROG[last];
   var nRead = CH.filter(function(c){ var k = chState(c.slug); return k === "read" || k === "passed"; }).length, nKnown = knownCount(GL);
   if (lc || nRead) h += '<section class="block"><h2>Tu ritmo</h2><p class="sub">Se guarda en este navegador. Nada sale de tu equipo.</p><div class="mine">' +
@@ -1511,7 +1516,7 @@ function chapter(c, focus){
   var toc = (c.toc || []).map(function(t){ return '<a href="#' + c.slug + '" data-to="' + esc(t.id) + '">' + esc(t.name) + '</a>'; }).join("");
   var h = '<div class="chapter pt-' + partIdx(c.part) + '"><article><header class="chap-head"><div class="eyebrow"><span class="badge">' + esc(c.num) + '</span>' + esc(partNum(c.part) ? "Parte " + partNum(c.part) + " · " + partName(c.part) : c.part) + '</div>' +
     '<h1 tabindex="-1">' + esc(String(c.h1 || c.title).replace(/^\d+b?\.\s*/, "")) + '</h1>' + (c.question ? '<p class="lede">' + esc(c.question.replace(/<[^>]+>/g, "")) + '</p>' : '') +
-    '<p class="meta">Unos ' + mins + ' min de lectura</p></header><div class="prose" id="prose">' + c.html + '</div>' +
+    '<p class="meta">' + (c.updated ? 'Capítulo actualizado el ' + esc(fmtLong(c.updated)) + ' · ' : '') + 'Unos ' + mins + ' min de lectura</p></header><div class="prose" id="prose">' + c.html + '</div>' +
     '<div class="pager">' + (prev ? '<a href="#' + prev.slug + '"><small>Anterior</small>' + esc(prev.title) + '</a>' : '') + (next ? '<a class="next" href="#' + next.slug + '"><small>Siguiente</small>' + esc(next.title) + '</a>' : '') + '</div>' +
     footer() + '</article>' + (toc ? '<aside class="toc"><p>En este capítulo</p>' + toc + '</aside>' : '') + '</div>';
   view.innerHTML = h;
@@ -3103,7 +3108,7 @@ var qInput = document.getElementById("q"), live = document.getElementById("live"
 if (window.matchMedia && matchMedia("(max-width:520px)").matches) qInput.placeholder = "Buscar";
 var SEARCH = [];
 CH.forEach(function(c){ (c.search || []).forEach(function(b){ SEARCH.push({type: "Capítulos", slug: c.slug, where: c.title, head: b[0], text: b[1], nt: norm(b[0] + " " + b[1])}); }); });
-[["glosario", "Glosario", "Glosario"], ["fuentes", "Fuentes y filtro", "Otras páginas"], ["panel", "Cómo se actualiza", "Otras páginas"]].forEach(function(k){
+[["glosario", "Glosario", "Glosario"], ["sobre", "Sobre este libro", "Otras páginas"]].forEach(function(k){
   var r = REF[k[0]]; if (r && r.search) r.search.forEach(function(b){ SEARCH.push({type: k[2], slug: k[0], where: k[1], head: b[0], text: b[1], nt: norm(b[0] + " " + b[1])}); });
 });
 function strip(h){ return String(h || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(); }
@@ -3137,7 +3142,7 @@ function search(qs){
   var q = norm(qs.trim());
   var hits = q.length < 2 ? [] : SEARCH.filter(function(s){ return s.nt.indexOf(q) > -1; });
   var label = hits.length ? hits.length + (hits.length === 1 ? " resultado" : " resultados") : "Sin resultados";
-  var h = '<div class="ref-head"><div class="eyebrow">Búsqueda</div><h1>' + label + '</h1><p>Para «' + esc(qs.trim()) + '» en capítulos, glosario, newsletters, tesis y fuentes.</p></div><div class="results">';
+  var h = '<div class="ref-head"><div class="eyebrow">Búsqueda</div><h1>' + label + '</h1><p>Para «' + esc(qs.trim()) + '» en capítulos, glosario, newsletters y tesis.</p></div><div class="results">';
   var shown = [];
   TYPES.forEach(function(ty){
     var g = hits.filter(function(s){ return s.type === ty; });
@@ -3243,15 +3248,14 @@ function route(){
   if (/^ruta-/.test(r) && startRoute(r.slice(5))) return;
   var f = pendingFocus; pendingFocus = null;
   curChapter = null; view.onkeydown = null; hideGl();
-  var reading = !!bySlug[r] || /^nl-/.test(r) || r === "fuentes" || r === "panel";
+  var reading = !!bySlug[r] || /^nl-/.test(r) || r === "sobre";
   if (bySlug[r]) chapter(bySlug[r], f);
   else if (r === "glosario") glossary();
   else if (r === "tesis") theses();
   else if (r === "repaso") review();
   else if (r === "newsletters") newsletters();
   else if (/^nl-\d{4}-w\d{2}$/.test(r)) nlPage(r, f);
-  else if (r === "fuentes") docPage("fuentes", "fuentes");
-  else if (r === "panel") docPage("panel", "panel");
+  else if (r === "sobre") docPage("sobre", "sobre");
   else home();
   document.querySelectorAll(".toplinks [data-r]").forEach(function(a){ var on = a.getAttribute("data-r") === r || (r.indexOf("nl-") === 0 && a.getAttribute("data-r") === "newsletters"); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   progress(reading);

@@ -1239,6 +1239,35 @@ function enhance(root){
 function setActive(r){
   nav.querySelectorAll("[data-r]").forEach(function(a){ if (a.getAttribute("data-r") === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
 }
+/* Resumen de 15 minutos: las tres tablas se leen de los capítulos, así no hay que mantenerlas dos veces */
+var RESUMEN = [
+  {ch: "cap-1", head: "Hitos", lead: "Cómo se ha llegado hasta aquí."},
+  {ch: "cap-6", head: "Las nueve capas", lead: "Qué hace falta para que un asistente te responda, de la electricidad al dispositivo, y quién lo hace."},
+  {ch: "cap-7", head: "Veredicto por capa", lead: "En cuáles de esas capas se queda hoy el dinero y qué podría cambiarlo."}
+];
+var RESUMEN_PARTS;
+function resumenParts(){
+  if (RESUMEN_PARTS) return RESUMEN_PARTS;
+  RESUMEN_PARTS = RESUMEN.map(function(x){
+    var c = bySlug[x.ch]; if (!c) return null;
+    var d = document.createElement("div"); d.innerHTML = c.html;
+    var hd = Array.prototype.filter.call(d.querySelectorAll("h2,h3,h4"), function(n){ return n.textContent.trim().indexOf(x.head) === 0; })[0];
+    var t = hd && hd.nextElementSibling; while (t && t.tagName !== "TABLE" && !/^H[1-4]$/.test(t.tagName)) t = t.nextElementSibling;
+    if (!t || t.tagName !== "TABLE") return null;
+    return {c: c, lead: x.lead, title: hd.textContent.trim(), id: hd.id, table: t.outerHTML, words: t.textContent.trim().split(/\s+/).length};
+  }).filter(Boolean);
+  return RESUMEN_PARTS;
+}
+function resumenMins(){ return Math.max(1, Math.round(resumenParts().reduce(function(a, p){ return a + p.words; }, 0) / 210)); }
+function resumen(){
+  var h = '<div class="ref-head"><div class="eyebrow">Si solo tienes 15 minutos</div><h1 tabindex="-1">El libro en tres tablas</h1><p>De dónde viene la IA, cómo está montado el negocio y quién gana dinero con ella. Unos ' + resumenMins() + ' min de lectura.</p></div><div class="prose resumen" id="prose">';
+  resumenParts().forEach(function(p){
+    h += '<h2>' + esc(p.title) + '</h2><p>' + p.lead + '</p>' + p.table + '<p class="annex-link"><a href="#' + p.c.slug + '">Leer el capítulo ' + esc(p.c.num) + ': ' + esc(shortTitle(p.c)) + ' →</a></p>';
+  });
+  view.innerHTML = h + '</div>' + footer();
+  var pr = document.getElementById("prose"); enhance(pr); glossify(pr);
+  setActive("resumen"); document.title = "El libro en tres tablas · Lo que debes saber sobre IA";
+}
 function footer(){
   return '<footer class="foot">Actualizado el ' + esc(fmtLong(D.generated)) + (IS_PUBLIC ? '. Se actualiza cada semana.' : ' a partir del <a href="' + DOC_URL + '" target="_blank" rel="noopener">documento maestro</a>, que es la fuente que se edita y se actualiza cada semana.') + ' Es información para razonar, no consejo de inversión ni jurídico. Las opiniones son personales y no representan a mi empresa. <a href="#sobre">Sobre este libro</a></footer>';
 }
@@ -1266,8 +1295,9 @@ function home(){
       var m = r.match(/^\s*<strong>(.*?)<\/strong>\s*([\s\S]*)$/), rt = ROUTES.filter(function(x){ return x.k === ri; })[0];
       var title = m ? m[1].replace(/:\s*$/, "") : "", body = m ? m[2] : r;
       var mins = rt && !/minut/i.test(title) ? rt.ch.reduce(function(a, sl){ return a + ((bySlug[sl] || {}).words || 0); }, 0) / 210 : 0;
-      var mt = rt ? rt.ch.length + (rt.ch.length === 1 ? " capítulo" : " capítulos") + (mins ? " · " + (mins >= 60 ? Math.floor(mins / 60) + " h " + Math.round(mins % 60) + " min" : Math.round(mins) + " min") : "") : "";
-      h += '<div class="start">' + (title ? '<h3>' + title + '</h3>' : '') + '<p>' + chipRefs(body) + '</p>' + (mt ? '<span class="mt">' + mt + '</span>' : '') + (rt ? '<a class="go" href="#ruta-' + rt.id + '">Recorrer esta ruta →</a>' : '') + '</div>';
+      var quick = /minut/i.test(title) && resumenParts().length === 3;
+      var mt = quick ? "3 tablas · " + resumenMins() + " min" : rt ? rt.ch.length + (rt.ch.length === 1 ? " capítulo" : " capítulos") + (mins ? " · " + (mins >= 60 ? Math.floor(mins / 60) + " h " + Math.round(mins % 60) + " min" : Math.round(mins) + " min") : "") : "";
+      h += '<div class="start">' + (title ? '<h3>' + title + '</h3>' : '') + '<p>' + chipRefs(body) + '</p>' + (mt ? '<span class="mt">' + mt + '</span>' : '') + (quick ? '<a class="go" href="#resumen">Ver las tres tablas →</a>' : rt ? '<a class="go" href="#ruta-' + rt.id + '">Recorrer esta ruta →</a>' : '') + '</div>';
     });
     h += '</div></section>';
   }
@@ -3001,7 +3031,7 @@ var ROUTES = (HOME.routes || []).map(function(r, k){
   (rest.replace(/<[^>]+>/g, "").match(/\b\d{1,2}b?\b/g) || []).forEach(function(x){ var c = byNum[x.toLowerCase()]; if (c && !seen[c.slug]) { seen[c.slug] = 1; ch.push(c.slug); } });
   var id = /inversi/.test(n) ? "inversor" : /dirig/.test(n) ? "directivo" : /producto/.test(n) ? "producto" : /minut/.test(n) ? "rapida" : "ruta" + (k + 1);
   return {id: id, label: lab, ch: ch, k: k};
-}).filter(function(r){ return r.ch.length > 1; });
+}).filter(function(r){ return r.ch.length > 1 && r.id !== "rapida"; });
 function activeRoute(){ var id = store.get("corpus-ruta", null); return ROUTES.filter(function(r){ return r.id === id; })[0] || null; }
 function startRoute(id){ var r = ROUTES.filter(function(x){ return x.id === id; })[0]; if (!r) return false; store.set("corpus-ruta", id); location.replace("#" + r.ch[0]); return true; }
 function routeBar(slug){
@@ -3269,6 +3299,7 @@ function route(){
   var ALIAS = {"cap-4b": "cap-14", "cap-2b": "cap-3", "cap-5b": "cap-7", "cap-11b": "cap-14"};
   if (ALIAS[r]) { r = ALIAS[r]; try { history.replaceState(null, "", "#" + r); } catch (e) {} }
   if (r === "main" && !firstRoute) return;
+  if (r === "ruta-rapida") { r = "resumen"; try { history.replaceState(null, "", "#resumen"); } catch (e) {} }
   if (/^ruta-/.test(r) && startRoute(r.slice(5))) return;
   var f = pendingFocus; pendingFocus = null;
   curChapter = null; view.onkeydown = null; hideGl();
@@ -3276,6 +3307,7 @@ function route(){
   if (bySlug[r]) chapter(bySlug[r], f);
   else if (r === "glosario") glossary();
   else if (r === "tesis") theses();
+  else if (r === "resumen") resumen();
   else if (r === "repaso") review();
   else if (r === "newsletters") newsletters();
   else if (/^nl-\d{4}-w\d{2}$/.test(r)) nlPage(r, f);
@@ -3295,7 +3327,7 @@ document.addEventListener("click", function(e){ if (!document.body.classList.con
 if (IS_PUBLIC && window.MutationObserver) new MutationObserver(function(){ scrubDocLinks(view); }).observe(view, {childList: true, subtree: true}); scrubDocLinks(view);
 document.querySelector(".skip").addEventListener("click", function(e){ e.preventDefault(); var m = document.getElementById("main"); m.focus(); m.scrollIntoView(); });
 buildNav();
-try { var qr = (location.search.match(/[?&]ruta=([\w-]+)/) || [])[1]; if (qr && !location.hash) startRoute(qr); } catch (e) {}
+try { var qr = (location.search.match(/[?&]ruta=([\w-]+)/) || [])[1]; if (qr && !location.hash) { if (qr === "rapida") location.replace("#resumen"); else startRoute(qr); } } catch (e) {}
 route();
 })();
 </script>

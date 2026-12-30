@@ -742,6 +742,31 @@ th{background:var(--paper)}
 .cover .cta .btn{font-size:15px;padding:10px 18px;min-height:44px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center}
 .cover .facts{margin:22px 0 0;font-size:13px;color:var(--muted);display:flex;gap:6px 18px;flex-wrap:wrap}
 .cover .facts b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.ctest{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;max-width:460px}
+.cover .ctest p{margin:0 0 12px}
+.ct-top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
+.ct-top b{color:var(--ink);font-size:14px}
+.cover .ctest .ct-q{font-size:16px;line-height:1.45;color:var(--ink);font-weight:600}
+.ct-opts{display:grid;gap:8px}
+.ct-opt{font:inherit;font-size:14px;line-height:1.4;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer}
+.ct-opt:hover:not(:disabled){border-color:var(--accent)}
+.ct-opt:disabled{cursor:default;color:var(--muted)}
+.ct-opt.ok{border:2px solid var(--p2);color:var(--ink);font-weight:600}
+.ct-opt.ok::before{content:"✓ "}
+.ct-opt.ko{border:2px solid var(--p3);color:var(--ink)}
+.ct-opt.ko::before{content:"✗ "}
+.cover .ctest .ct-why{font-size:14px;line-height:1.55;color:var(--muted);margin:12px 0}
+.ct-why b{color:var(--ink)}
+.ctest .btn{font:inherit;font-size:14px;padding:8px 16px;min-height:40px;border-radius:8px;cursor:pointer}
+.ct-res{list-style:none;margin:0;padding:0;font-size:14px}
+.ct-res li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.ct-res li.ok > span:first-child{color:var(--p2)}.ct-res li.ko > span:first-child{color:var(--p3)}
+@media (min-width:1080px){
+  .cover.has-test{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:40px;align-items:start}
+  .cover.has-test .eyebrow,.cover.has-test h1{grid-column:1 / -1}
+  .cover.has-test h1{font-size:clamp(40px,5.2vw,60px)}
+  .cover.has-test .ctest{margin-top:4px}
+}
 section.block > h2{font-size:26px}
 .starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .start{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
@@ -1268,6 +1293,48 @@ function resumen(){
   var pr = document.getElementById("prose"); enhance(pr); glossify(pr);
   setActive("resumen"); document.title = "El libro en tres tablas · Lo que debes saber sobre IA";
 }
+/* Test de portada: una pregunta por parte para ver las lagunas antes de leer */
+function coverTest(box){
+  var T = HOME.test || []; if (!box || !T.length) return;
+  var key = "corpus-test", ans = store.get(key, []);
+  if (!Array.isArray(ans) || ans.length > T.length) ans = [];
+  var i = ans.length, shown = false;
+  function chLink(n){ var c = byNum[n]; return c ? '<a href="#' + c.slug + '">cap. ' + esc(c.num) + '</a>' : ''; }
+  function partLabel(q){ var p = (D.parts || []).filter(function(x){ return x.indexOf(q.part + ".") === 0; })[0]; return p ? p.replace(/^[IV]+\.\s*/, "") : "Parte " + q.part; }
+  function focusBox(){ var f = box.querySelector("[data-focus]"); if (f) f.focus({preventScroll: true}); }
+  function draw(move){
+    var h = '<p class="ct-top"><b>¿Cuánto sabes de IA?</b><span>' + (i < T.length ? (i + 1) + " de " + T.length : "Resultado") + '</span></p>';
+    if (i < T.length) {
+      var q = T[i], given = shown ? ans[i] : null;
+      h += '<p class="ct-q" tabindex="-1"' + (!shown ? ' data-focus' : '') + '>' + esc(q.q) + '</p><div class="ct-opts">';
+      q.options.concat("No lo sé").forEach(function(o, k){
+        var st = !shown ? "" : k === q.ok ? " ok" : k === given ? " ko" : "";
+        h += '<button type="button" data-k="' + k + '" class="ct-opt' + st + '"' + (shown ? ' disabled' : '') + '>' + esc(o) + (st === " ok" ? '<span class="sr"> (respuesta correcta)</span>' : st === " ko" ? '<span class="sr"> (tu respuesta)</span>' : '') + '</button>';
+      });
+      h += '</div>';
+      if (shown) h += '<p class="ct-why" role="status"><b>' + (given === q.ok ? "Correcto." : given === q.options.length ? "Ahora ya lo sabes." : "No es así.") + '</b> ' + esc(q.why) + '</p><button type="button" class="btn ct-next" data-focus>' + (i + 1 < T.length ? "Siguiente" : "Ver resultado") + '</button>';
+    } else {
+      var good = T.filter(function(q, k){ return ans[k] === q.ok; }).length;
+      var gaps = T.filter(function(q, k){ return ans[k] !== q.ok; }).sort(function(a, b){ return +a.ch[0] - +b.ch[0]; });
+      h += '<p class="ct-q" tabindex="-1" data-focus>Has acertado ' + good + ' de ' + T.length + '</p><ul class="ct-res">';
+      T.slice().sort(function(a, b){ return +a.ch[0] - +b.ch[0]; }).forEach(function(q){
+        var ok = ans[T.indexOf(q)] === q.ok;
+        h += '<li class="' + (ok ? "ok" : "ko") + '"><span aria-hidden="true">' + (ok ? "✓" : "✗") + '</span><span>' + esc(partLabel(q)) + '<span class="sr">' + (ok ? ": acertada" : ": por repasar") + '</span></span><span>' + q.ch.map(chLink).join(" y ") + '</span></li>';
+      });
+      h += '</ul><p class="ct-why">' + (gaps.length ? 'Empieza por el ' + chLink(gaps[0].ch[0]).replace("cap. ", "capítulo ") + '.' : 'Tienes buena base. Ve directo a lo que te interese.') + '</p><button type="button" class="btn ghost ct-again">Repetir</button>';
+    }
+    box.innerHTML = h;
+    if (move) focusBox();
+  }
+  box.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.classList.contains("ct-opt")) { ans[i] = +b.getAttribute("data-k"); store.set(key, ans); shown = true; }
+    else if (b.classList.contains("ct-next")) { i++; shown = false; }
+    else if (b.classList.contains("ct-again")) { ans = []; i = 0; shown = false; store.set(key, ans); }
+    draw(true);
+  });
+  draw(false);
+}
 function footer(){
   return '<footer class="foot">Actualizado el ' + esc(fmtLong(D.generated)) + (IS_PUBLIC ? '. Se actualiza cada semana.' : ' a partir del <a href="' + DOC_URL + '" target="_blank" rel="noopener">documento maestro</a>, que es la fuente que se edita y se actualiza cada semana.') + ' Es información para razonar, no consejo de inversión ni jurídico. Las opiniones son personales y no representan a mi empresa. <a href="#sobre">Sobre este libro</a></footer>';
 }
@@ -1278,9 +1345,9 @@ function home(){
   var nT = GL.length;
   var rv = HOME.review || {};
   var nl0 = ((REF.newsletters && REF.newsletters.items) || [])[0];
-  var h = '<div class="hero cover"><div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="eyebrow">Manual vivo · revisado cada mes, con newsletter semanal</div><h1>Lo que debes saber sobre IA</h1>' + (HOME.intro || "").split("\n\n").map(function(t){ return '<p class="intro">' + t + '</p>'; }).join("") + '' +
+  var h = '<div class="hero cover' + ((HOME.test || []).length ? ' has-test' : '') + '"><div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="eyebrow">Manual vivo · revisado cada mes, con newsletter semanal</div><h1>Lo que debes saber sobre IA</h1><div class="cover-main">' + (HOME.intro || "").split("\n\n").map(function(t){ return '<p class="intro">' + t + '</p>'; }).join("") + '' +
     '<div class="cta"><a class="btn" href="#' + (CH[0] ? CH[0].slug : "inicio") + '">Empezar a leer</a>' + (nl0 ? '<a class="btn ghost" href="#' + (nl0.code ? "nl-" + nl0.code.toLowerCase() : "newsletters") + '">Última newsletter</a>' : '') + '</div>' +
-    '<p class="facts"><span><b>' + CH.length + '</b> capítulos</span><span><b>' + nT + '</b> términos en el glosario</span>' + (D.generated ? '<span>Actualizado el ' + esc(fmtLong(D.generated)) + '</span>' : '') + (rv.next ? '<span>Próxima revisión completa: ' + esc(rv.next) + '</span>' : '') + '</p></div>';
+    '<p class="facts"><span><b>' + CH.length + '</b> capítulos</span><span><b>' + nT + '</b> términos en el glosario</span>' + (D.generated ? '<span>Actualizado el ' + esc(fmtLong(D.generated)) + '</span>' : '') + (rv.next ? '<span>Próxima revisión completa: ' + esc(rv.next) + '</span>' : '') + '</p></div>' + ((HOME.test || []).length ? '<div class="ctest" id="ctest" aria-label="Test rápido" role="group"></div>' : '') + '</div>';
   var last = store.get("corpus-last", null), lc = last && bySlug[last], lp = lc && PROG[last];
   var nRead = CH.filter(function(c){ var k = chState(c.slug); return k === "read" || k === "passed"; }).length, nKnown = knownCount(GL);
   if (lc || nRead) h += '<section class="block"><h2>Tu ritmo</h2><p class="sub">Se guarda en este navegador. Nada sale de tu equipo.</p><div class="mine">' +
@@ -1321,6 +1388,7 @@ function home(){
   var sb = REF.sobre;
   if (sb) h += '<section class="block" id="sobre-libro"><h2>Sobre este libro</h2><div class="prose">' + sb.html.replace(/<p>Las opiniones son personales[^<]*<\/p>/, "").replace(/<(\/?)h2\b/g, "<$1h3") + '</div></section>';
   view.innerHTML = h + footer();
+  coverTest(document.getElementById("ctest"));
   var cont = view.querySelector("a[data-cont]"); if (cont) cont.addEventListener("click", function(){ pendingFocus = cont.getAttribute("data-cont"); });
   var np = view.querySelector("a[data-noop]"); if (np) { var firstUnread = CH.filter(function(c){ return !chState(c.slug) || chState(c.slug) === "started"; })[0]; if (firstUnread) np.href = "#" + firstUnread.slug; }
   setActive("inicio"); document.title = "Lo que debes saber sobre IA";

@@ -245,6 +245,20 @@ def build(mds, today):
     data["home"]["ideas"] = [inline(re.sub(r"^\d+\.\s*", "", l)) for l in ideas.group(1).strip().split("\n")] if ideas else []
     routes = re.search(r"## Rutas de lectura\n\n((?:- .*\n?)+)", hub)
     data["home"]["routes"] = [inline(l[2:]) for l in routes.group(1).strip().split("\n")] if routes else []
+    # Test de portada: pregunta, opciones (la buena lleva «(correcta)»), explicación y capítulos
+    test = []
+    sec = re.search(r"(?ms)^## Test de portada\n(.*?)(?=^## |\Z)", hub)
+    for part, q, rest in re.findall(r"(?ms)^### Parte ([IV]+)\. ([^\n]+)\n(.*?)(?=^### |\Z)", sec.group(1) if sec else ""):
+        opts = [o.strip() for o in re.findall(r"(?m)^[-*] +(.+)$", rest)]
+        ok = [i for i, o in enumerate(opts) if o.endswith("(correcta)")]
+        why = re.search(r"(?ms)^Por qué: (.*?) Capítulos: ([\d, ]+)\.", rest)
+        if len(ok) != 1 or not why:
+            raise SystemExit("Test de portada mal formado en: " + q)
+        opts[ok[0]] = opts[ok[0]][:-len("(correcta)")].strip()
+        why_text = why.group(1).strip()
+        test.append({"part": part, "q": plain(q).strip(), "options": [plain(o).strip() for o in opts], "ok": ok[0],
+                     "why": why_text[:1].upper() + why_text[1:], "ch": [n.strip() for n in why.group(2).split(",")]})
+    data["home"]["test"] = test
     rev = re.search(r"Última revisión: ([^.]+)\. Próxima revisión: ([^.]+)\.", hub)
     data["home"]["review"] = {"last": rev.group(1), "next": rev.group(2)} if rev else {}
 

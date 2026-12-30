@@ -1296,7 +1296,7 @@ function resumen(){
 /* Test de portada: una pregunta por parte para ver las lagunas antes de leer */
 function coverTest(box){
   var T = HOME.test || []; if (!box || !T.length) return;
-  var key = "corpus-test", ans = store.get(key, []);
+  var key = "corpus-test-" + T.map(function(q){ return q.q.length; }).join("."), ans = store.get(key, []);
   if (!Array.isArray(ans) || ans.length > T.length) ans = [];
   var i = ans.length, shown = false;
   function chLink(n){ var c = byNum[n]; return c ? '<a href="#' + c.slug + '">cap. ' + esc(c.num) + '</a>' : ''; }
